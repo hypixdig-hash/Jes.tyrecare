@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/services/google_form_service.dart';
+import '../../../data/services/poster_download.dart';
 
 class ArtOfBirthController extends GetxController {
   final scrollController = ScrollController();
@@ -64,6 +65,8 @@ class ArtOfBirthController extends GetxController {
     isSubmitting.value = false;
     if (ok) {
       isSubmitted.value = true;
+      // Automatically trigger the poster download for the customer
+      await triggerPosterDownload();
     } else {
       submitFailed.value = true;
     }

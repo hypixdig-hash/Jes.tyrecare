@@ -812,20 +812,49 @@ class _RsvpConfirmation extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.accent.withValues(alpha: 0.7)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check_circle_outline, color: AppColors.accent, size: 28),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              'You\'re entered, $participantName ($instagramHandle)! '
-              'Good luck — winners will be announced on December 31st. Start the new year on fresh tyres!',
-              style: const TextStyle(color: AppColors.surface, fontSize: 14, height: 1.5),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.check_circle_outline, color: AppColors.accent, size: 28),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  'You\'re entered, $participantName ($instagramHandle)! '
+                  'Good luck — winners will be announced on December 31st. '
+                  'Start the new year on fresh tyres! 🛞',
+                  style: const TextStyle(color: AppColors.surface, fontSize: 14, height: 1.5),
+                ),
+              ),
+              TextButton(
+                onPressed: onReset,
+                child: const Text('New entry', style: TextStyle(color: AppColors.accent, fontSize: 12)),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: onReset,
-            child: const Text('New entry', style: TextStyle(color: AppColors.accent, fontSize: 12)),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.download_rounded, color: AppColors.accent, size: 18),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Your "Art Of Rebirth" poster is downloading to your device — '
+                    'share it on your WhatsApp Status or Instagram Story and tag @jes.tyrecare to increase your chances! 🎄',
+                    style: TextStyle(color: AppColors.surface, fontSize: 13, height: 1.4),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
