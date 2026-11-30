@@ -6,15 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 void main() {
-  testWidgets('ArtOfBirth event page renders Tone 1 & giveaway content',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        home: const ArtOfBirthView(),
-      ),
-    );
+  testWidgets('ArtOfBirth event page renders Tone 1 & giveaway content', (WidgetTester tester) async {
+    await tester.pumpWidget(GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), home: const ArtOfBirthView()));
     await tester.pumpAndSettle();
 
     expect(find.text('JES TYRE CARE x MAYINARC'), findsOneWidget);
@@ -24,11 +17,10 @@ void main() {
     expect(find.text('From scrap to structure'), findsOneWidget);
     expect(find.text('Win a brand-new set of tyres for your car'), findsOneWidget);
     expect(find.text('GIVEAWAY ENTRY FORM'), findsOneWidget);
-    expect(find.text('Submit Entry'), findsOneWidget);
+    expect(find.text('Submit'), findsOneWidget);
   });
 
-  testWidgets('HomeView shows Under Development and popup',
-      (WidgetTester tester) async {
+  testWidgets('HomeView shows Under Development and popup', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(
         theme: AppTheme.theme,
@@ -36,10 +28,7 @@ void main() {
           builder: (ctx) => const Scaffold(
             backgroundColor: Color(0xFF17382A),
             body: Center(
-              child: Text(
-                'Under Development',
-                style: TextStyle(color: Colors.white),
-              ),
+              child: Text('Under Development', style: TextStyle(color: Colors.white)),
             ),
           ),
         ),

@@ -733,7 +733,7 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                         SizedBox(
                           width: isMobile ? double.infinity : 220,
                           child: _AccentSubmitButton(
-                            label: controller.isSubmitting.value ? 'Submitting...' : 'Submit Entry',
+                            label: controller.isSubmitting.value ? 'Submitting...' : 'Submit',
                             onTap: controller.isSubmitting.value ? null : controller.submitRsvp,
                           ),
                         ),
