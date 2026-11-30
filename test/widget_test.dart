@@ -12,7 +12,7 @@ void main() {
 
     expect(find.text('JES TYRE CARE x MAYINARC'), findsOneWidget);
     expect(find.text('25 ft'), findsOneWidget);
-    expect(find.text('10 Years'), findsOneWidget);
+    expect(find.text('14 Years'), findsOneWidget);
     expect(find.text('Dec 31'), findsOneWidget);
     expect(find.text('From scrap to structure'), findsOneWidget);
     expect(find.text('Win a brand-new set of tyres for your car'), findsOneWidget);

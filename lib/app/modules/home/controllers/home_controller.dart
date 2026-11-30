@@ -11,11 +11,7 @@ class HomeController extends GetxController {
   }
 
   void _showEventPopup() {
-    Get.dialog(
-      _ArtOfRebirthPopup(),
-      barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-    );
+    Get.dialog(_ArtOfRebirthPopup(), barrierDismissible: true, barrierColor: Colors.black.withValues(alpha: 0.65));
   }
 
   void goToEventPage() {
@@ -35,10 +31,7 @@ class _ArtOfRebirthPopup extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 40,
-        vertical: 32,
-      ),
+      insetPadding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 40, vertical: 32),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 480),
         decoration: BoxDecoration(
@@ -53,9 +46,7 @@ class _ArtOfRebirthPopup extends StatelessWidget {
             Container(
               height: 4,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFB08D3C), Color(0xFFD4AF37), Color(0xFFB08D3C)],
-                ),
+                gradient: LinearGradient(colors: [Color(0xFFB08D3C), Color(0xFFD4AF37), Color(0xFFB08D3C)]),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
               ),
             ),
@@ -68,20 +59,11 @@ class _ArtOfRebirthPopup extends StatelessWidget {
                     children: [
                       const Text(
                         'ART OF REBIRTH',
-                        style: TextStyle(
-                          color: Color(0xFFB08D3C),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                        ),
+                        style: TextStyle(color: Color(0xFFB08D3C), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2),
                       ),
                       GestureDetector(
                         onTap: () => Get.back(),
-                        child: const Icon(
-                          Icons.close,
-                          color: Color(0xFFB08D3C),
-                          size: 18,
-                        ),
+                        child: const Icon(Icons.close, color: Color(0xFFB08D3C), size: 18),
                       ),
                     ],
                   ),
@@ -89,26 +71,16 @@ class _ArtOfRebirthPopup extends StatelessWidget {
                   const Text(
                     '🎄 JES Tyre Care\nChristmas Giveaway!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Georgia',
-                      color: Color(0xFFF8F4EC),
-                      fontSize: 26,
-                      fontWeight: FontWeight.w400,
-                      height: 1.2,
-                    ),
+                    style: TextStyle(fontFamily: 'Georgia', color: Color(0xFFF8F4EC), fontSize: 26, fontWeight: FontWeight.w400, height: 1.2),
                   ),
                   const SizedBox(height: 16),
                   const Text(
                     'Win a brand-new set of tyres this Christmas & New Year!\n\n'
-                    'Visit our 25 ft recycled-tyre Christmas tree at Angamaly, '
-                    'take a selfie, share on Instagram, and enter our giveaway.\n\n'
-                    '🏆 Winners announced December 31st!',
+                    'Visit our 25-ft Christmas tree made from 450+ used tyres at Angamaly, '
+                    'take a selfie, share it on Instagram, and enter our giveaway.\n\n'
+                    '🏆 Winners announced on December 31st!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFFCDC9BF),
-                      fontSize: 14,
-                      height: 1.6,
-                    ),
+                    style: TextStyle(color: Color(0xFFCDC9BF), fontSize: 14, height: 1.6),
                   ),
                   const SizedBox(height: 24),
                   SizedBox(
@@ -118,20 +90,13 @@ class _ArtOfRebirthPopup extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFB08D3C), Color(0xFFD4AF37)],
-                          ),
+                          gradient: const LinearGradient(colors: [Color(0xFFB08D3C), Color(0xFFD4AF37)]),
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: const Center(
                           child: Text(
                             'ENTER GIVEAWAY',
-                            style: TextStyle(
-                              color: Color(0xFF0E1713),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                              letterSpacing: 1.5,
-                            ),
+                            style: TextStyle(color: Color(0xFF0E1713), fontWeight: FontWeight.w700, fontSize: 13, letterSpacing: 1.5),
                           ),
                         ),
                       ),
@@ -140,13 +105,7 @@ class _ArtOfRebirthPopup extends StatelessWidget {
                   const SizedBox(height: 10),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: const Text(
-                      'Maybe later',
-                      style: TextStyle(
-                        color: Color(0xFF8A8A7A),
-                        fontSize: 12,
-                      ),
-                    ),
+                    child: const Text('Maybe later', style: TextStyle(color: Color(0xFF8A8A7A), fontSize: 12)),
                   ),
                 ],
               ),

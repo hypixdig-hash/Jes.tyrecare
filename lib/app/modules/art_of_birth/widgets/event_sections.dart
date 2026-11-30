@@ -148,7 +148,7 @@ class EventStatsStrip extends StatelessWidget {
 
   static const List<Map<String, String>> _stats = [
     {'label': 'HEIGHT', 'value': '25 ft'},
-    {'label': 'MILESTONE', 'value': '10 Years'},
+    {'label': 'MILESTONE', 'value': '14 Years'},
     {'label': 'WINNERS', 'value': 'Dec 31'},
     {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly'},
   ];
@@ -458,7 +458,7 @@ class EventCreditsSection extends StatelessWidget {
                 ? const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _CreditBlock(eyebrow: 'CLIENT', name: 'JES Tyre Care', tagline: '10 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment'),
+                      _CreditBlock(eyebrow: 'CLIENT', name: 'JES Tyre Care', tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment'),
                       SizedBox(height: 32),
                       _CreditBlock(eyebrow: 'DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
                     ],
@@ -469,7 +469,7 @@ class EventCreditsSection extends StatelessWidget {
                         child: _CreditBlock(
                           eyebrow: 'CLIENT',
                           name: 'JES Tyre Care',
-                          tagline: '10 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                          tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
                         ),
                       ),
                       SizedBox(width: 48),
