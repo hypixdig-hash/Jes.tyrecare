@@ -9,13 +9,13 @@ import 'package:web/web.dart' as web;
 Future<void> triggerPosterDownload() async {
   try {
     final ByteData data =
-        await rootBundle.load('assets/images/art_of_rebirth.jpg');
+        await rootBundle.load('assets/images/art_of_rebirth.png');
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Build a Blob from the bytes
     final jsBytes = bytes.toJS;
     final blobParts = [jsBytes].toJS;
-    final blob = web.Blob(blobParts, web.BlobPropertyBag(type: 'image/jpeg'));
+    final blob = web.Blob(blobParts, web.BlobPropertyBag(type: 'image/png'));
     final objectUrl = web.URL.createObjectURL(blob);
 
     // Create a temporary <a> and click it
