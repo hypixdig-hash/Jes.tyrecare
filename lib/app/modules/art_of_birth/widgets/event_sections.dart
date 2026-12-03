@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/services/external_link.dart';
+import '../../../data/services/poster_download.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
 import 'tyre_tree_graphic.dart';
@@ -431,8 +432,13 @@ class EventProcessSection extends StatelessWidget {
 class _ProcessPhotoCard extends StatefulWidget {
   final String assetPath;
   final String caption;
+  final Alignment thumbnailAlignment;
 
-  const _ProcessPhotoCard({required this.assetPath, required this.caption});
+  const _ProcessPhotoCard({
+    required this.assetPath,
+    required this.caption,
+    this.thumbnailAlignment = Alignment.center,
+  });
 
   @override
   State<_ProcessPhotoCard> createState() => _ProcessPhotoCardState();
@@ -505,7 +511,7 @@ class _ProcessPhotoCardState extends State<_ProcessPhotoCard> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(widget.assetPath, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                    Image.asset(widget.assetPath, fit: BoxFit.cover, alignment: widget.thumbnailAlignment),
                     Positioned(
                       right: 10,
                       bottom: 10,
@@ -641,6 +647,7 @@ class EventGiveawaySection extends StatelessWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
+                    _SecondaryActionButton(label: 'Download Poster', onTap: () => triggerPosterDownload()),
                     _SecondaryActionButton(label: 'Follow @jes.tyrecare on Instagram', onTap: () => openExternalUrl(_kInstagramUrl)),
                     _SecondaryActionButton(label: 'Directions to Angamaly Outlet', onTap: () => openExternalUrl(_kMapsUrl)),
                   ],
@@ -784,42 +791,51 @@ class _CreditBlock extends StatelessWidget {
 class EventGallerySection extends StatelessWidget {
   const EventGallerySection({super.key});
 
-  static const List<Map<String, String>> _photos = [
+  static const List<Map<String, dynamic>> _photos = [
     {
       'asset': 'assets/images/making_1.jpg',
       'caption': 'Planning & architectural review — mapping the 25-foot tyre leaf layout.',
+      'align': Alignment(0.0, -0.1),
     },
     {
       'asset': 'assets/images/making_2.jpg',
       'caption': 'Precision cutting — shaping jigs and mounting templates together.',
+      'align': Alignment(0.0, -0.05),
     },
     {
       'asset': 'assets/images/making_3.jpg',
       'caption': 'Steel fabrication — welding the 25-foot conical framework.',
+      'align': Alignment(0.0, 0.05),
     },
     {
       'asset': 'assets/images/making_4.jpg',
       'caption': 'Frame alignment — inspecting and reinforcing upper steel tiers.',
+      'align': Alignment(0.0, -0.25),
     },
     {
       'asset': 'assets/images/making_5.jpg',
       'caption': 'Drilling tyre leaves — preparing hundreds of cut scrap tyre pieces.',
+      'align': Alignment(0.0, -0.15),
     },
     {
       'asset': 'assets/images/making_6.jpg',
       'caption': 'Strapping & fastening — assembling tyre-leaf strips by hand.',
+      'align': Alignment(0.0, -0.35),
     },
     {
       'asset': 'assets/images/making_7.jpg',
       'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.',
+      'align': Alignment.center,
     },
     {
       'asset': 'assets/images/making_8.jpg',
       'caption': 'Night-shift mounting — securing tyre leaves onto the steel cone.',
+      'align': Alignment(0.0, -0.05),
     },
     {
       'asset': 'assets/images/making_9.jpg',
       'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
+      'align': Alignment(0.0, 0.25),
     },
   ];
 
@@ -867,8 +883,9 @@ class EventGallerySection extends StatelessWidget {
                             (p) => SizedBox(
                               width: cardWidth,
                               child: _ProcessPhotoCard(
-                                assetPath: p['asset']!,
-                                caption: p['caption']!,
+                                assetPath: p['asset'] as String,
+                                caption: p['caption'] as String,
+                                thumbnailAlignment: p['align'] as Alignment,
                               ),
                             ),
                           )
