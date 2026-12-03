@@ -5,8 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
 import 'tyre_tree_graphic.dart';
 
-const String _kInstagramUrl =
-    'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0bjFjZDFjMzU5';
+const String _kInstagramUrl = 'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0bjFjZDFjMzU5';
 const String _kMapsUrl = 'https://maps.app.goo.gl/reSKHqQzi417upja8';
 
 class EventTopBar extends StatelessWidget {
@@ -73,7 +72,7 @@ class EventTopBar extends StatelessWidget {
                   const SizedBox(width: 12),
                 ],
                 _PrimaryActionButton(
-                  label: isMobile ? 'Enter' : 'Enter Giveaway',
+                  label: 'Participate',
                   onTap: onRsvpPressed,
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 20, vertical: 10),
                 ),
@@ -196,60 +195,57 @@ class _HeroCopy extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => Opacity(
         opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 16 * (1 - value)),
-          child: child,
-        ),
+        child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-        const Text(
-          'ART OF REBIRTH  ·  WASTE TO ART. TYRES TO TOMORROW.',
-          style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          'TYRE REBORN',
-          style: TextStyle(
-            fontFamily: 'Georgia',
-            color: AppColors.text,
-            fontSize: isMobile ? 38 : 52,
-            fontWeight: FontWeight.w400,
-            height: 1.1,
-            letterSpacing: -0.5,
+          const Text(
+            'ART OF REBIRTH  ·  WASTE TO ART. TYRES TO TOMORROW.',
+            style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          '25-Foot Recycled Automobile Tyre Christmas Tree',
-          style: TextStyle(fontFamily: 'Georgia', color: AppColors.primary, fontSize: isMobile ? 19 : 22, fontWeight: FontWeight.w400, height: 1.3),
-        ),
-        const SizedBox(height: 18),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: const Text(
-            'An environmental awareness initiative by JES Tyre Care and MAYINARC — '
-            'celebrating 14 years in Angamaly by turning discarded tyres into public art '
-            'and giving materials a third life through responsible recycling.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.65),
-          ),
-        ),
-        const SizedBox(height: 30),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            _PrimaryActionButton(
-              label: 'Participate in Tyre Recycling',
-              onTap: onReservePressed,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          const SizedBox(height: 18),
+          Text(
+            'TYRE REBORN',
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              color: AppColors.text,
+              fontSize: isMobile ? 38 : 52,
+              fontWeight: FontWeight.w400,
+              height: 1.1,
+              letterSpacing: -0.5,
             ),
-            _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
-            _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
-          ],
-        ),
-      ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '25-Foot Recycled Automobile Tyre Christmas Tree',
+            style: TextStyle(fontFamily: 'Georgia', color: AppColors.primary, fontSize: isMobile ? 19 : 22, fontWeight: FontWeight.w400, height: 1.3),
+          ),
+          const SizedBox(height: 18),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: const Text(
+              'An environmental awareness initiative by JES Tyre Care and MAYINARC — '
+              'celebrating 14 years in Angamaly by turning discarded tyres into public art '
+              'and giving materials a third life through responsible recycling.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.65),
+            ),
+          ),
+          const SizedBox(height: 30),
+          // Wrap(
+          //   spacing: 12,
+          //   runSpacing: 12,
+          //   children: [
+          //     _PrimaryActionButton(
+          //       label: 'Participate in Give-Away',
+          //       onTap: onReservePressed,
+          //       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          //     ),
+          //     _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
+          //     _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+          //   ],
+          // ),
+        ],
       ),
     );
   }
@@ -497,19 +493,8 @@ class _ProcessPhotoCardState extends State<_ProcessPhotoCard> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-              color: _hovered ? AppColors.accent : AppColors.border,
-              width: _hovered ? 1.5 : 1,
-            ),
-            boxShadow: _hovered
-                ? [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : [],
+            border: Border.all(color: _hovered ? AppColors.accent : AppColors.border, width: _hovered ? 1.5 : 1),
+            boxShadow: _hovered ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 18, offset: const Offset(0, 6))] : [],
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -656,14 +641,8 @@ class EventGiveawaySection extends StatelessWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    _SecondaryActionButton(
-                      label: 'Follow @jes.tyrecare on Instagram',
-                      onTap: () => openExternalUrl(_kInstagramUrl),
-                    ),
-                    _SecondaryActionButton(
-                      label: 'Directions to Angamaly Outlet',
-                      onTap: () => openExternalUrl(_kMapsUrl),
-                    ),
+                    _SecondaryActionButton(label: 'Follow @jes.tyrecare on Instagram', onTap: () => openExternalUrl(_kInstagramUrl)),
+                    _SecondaryActionButton(label: 'Directions to Angamaly Outlet', onTap: () => openExternalUrl(_kMapsUrl)),
                   ],
                 ),
               ],
@@ -701,19 +680,8 @@ class _GiveawayStepCardState extends State<_GiveawayStepCard> {
         decoration: BoxDecoration(
           color: _hovered ? AppColors.surface : AppColors.background,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: _hovered ? AppColors.accent : AppColors.border,
-            width: _hovered ? 1.4 : 1,
-          ),
-          boxShadow: _hovered
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : [],
+          border: Border.all(color: _hovered ? AppColors.accent : AppColors.border, width: _hovered ? 1.4 : 1),
+          boxShadow: _hovered ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 6))] : [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1087,13 +1055,7 @@ class _RsvpInput extends StatelessWidget {
   final bool requiredField;
   final bool isPhone;
 
-  const _RsvpInput({
-    required this.controller,
-    required this.hint,
-    this.icon,
-    this.requiredField = true,
-    this.isPhone = false,
-  });
+  const _RsvpInput({required this.controller, required this.hint, this.icon, this.requiredField = true, this.isPhone = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1117,9 +1079,7 @@ class _RsvpInput extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(color: AppColors.surface.withValues(alpha: 0.55), fontSize: 14),
-        prefixIcon: icon != null
-            ? Icon(icon, color: AppColors.surface.withValues(alpha: 0.65), size: 18)
-            : null,
+        prefixIcon: icon != null ? Icon(icon, color: AppColors.surface.withValues(alpha: 0.65), size: 18) : null,
         filled: true,
         fillColor: AppColors.primaryLight.withValues(alpha: 0.45),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -1151,12 +1111,7 @@ class _RsvpConfirmation extends StatelessWidget {
   final VoidCallback onDownloadAgain;
   final VoidCallback onReset;
 
-  const _RsvpConfirmation({
-    required this.participantName,
-    required this.instagramHandle,
-    required this.onDownloadAgain,
-    required this.onReset,
-  });
+  const _RsvpConfirmation({required this.participantName, required this.instagramHandle, required this.onDownloadAgain, required this.onReset});
 
   @override
   Widget build(BuildContext context) {
@@ -1252,16 +1207,8 @@ class EventFooter extends StatelessWidget {
                   spacing: 18,
                   runSpacing: 8,
                   children: [
-                    _FooterLink(
-                      icon: Icons.location_on_outlined,
-                      label: 'Google Maps',
-                      onTap: () => openExternalUrl(_kMapsUrl),
-                    ),
-                    _FooterLink(
-                      icon: Icons.camera_alt_outlined,
-                      label: '@jes.tyrecare',
-                      onTap: () => openExternalUrl(_kInstagramUrl),
-                    ),
+                    _FooterLink(icon: Icons.location_on_outlined, label: 'Google Maps', onTap: () => openExternalUrl(_kMapsUrl)),
+                    _FooterLink(icon: Icons.camera_alt_outlined, label: '@jes.tyrecare', onTap: () => openExternalUrl(_kInstagramUrl)),
                   ],
                 ),
               ],
