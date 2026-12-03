@@ -675,7 +675,7 @@ class EventGiveawaySection extends StatelessWidget {
   }
 }
 
-class _GiveawayStepCard extends StatelessWidget {
+class _GiveawayStepCard extends StatefulWidget {
   final String number;
   final String title;
   final String description;
@@ -683,29 +683,54 @@ class _GiveawayStepCard extends StatelessWidget {
   const _GiveawayStepCard({required this.number, required this.title, required this.description});
 
   @override
+  State<_GiveawayStepCard> createState() => _GiveawayStepCardState();
+}
+
+class _GiveawayStepCardState extends State<_GiveawayStepCard> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            number,
-            style: const TextStyle(color: AppColors.accent, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _hovered ? AppColors.surface : AppColors.background,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: _hovered ? AppColors.accent : AppColors.border,
+            width: _hovered ? 1.4 : 1,
           ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w400),
-          ),
-          const SizedBox(height: 8),
-          Text(description, style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.55)),
-        ],
+          boxShadow: _hovered
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : [],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.number,
+              style: const TextStyle(color: AppColors.accent, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              widget.title,
+              style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w400),
+            ),
+            const SizedBox(height: 8),
+            Text(widget.description, style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.55)),
+          ],
+        ),
       ),
     );
   }
