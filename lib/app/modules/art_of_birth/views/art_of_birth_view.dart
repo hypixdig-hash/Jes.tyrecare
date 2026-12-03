@@ -52,6 +52,10 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
                   ),
                   ScrollReveal(
                     scrollController: sc,
+                    child: EventGallerySection(key: controller.galleryKey),
+                  ),
+                  ScrollReveal(
+                    scrollController: sc,
                     child: EventGiveawaySection(key: controller.campaignKey),
                   ),
                   ScrollReveal(
@@ -73,10 +77,6 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
                   ScrollReveal(
                     scrollController: sc,
                     child: const EventCreditsSection(),
-                  ),
-                  ScrollReveal(
-                    scrollController: sc,
-                    child: EventGallerySection(key: controller.galleryKey),
                   ),
                   ScrollReveal(
                     scrollController: sc,

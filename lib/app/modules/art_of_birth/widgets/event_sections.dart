@@ -66,9 +66,9 @@ class EventTopBar extends StatelessWidget {
                 const Spacer(),
                 if (showNavLinks) ...[
                   if (onJourneyPressed != null) _TopNavLink(label: 'Journey', onTap: onJourneyPressed!),
+                  if (onGalleryPressed != null) _TopNavLink(label: 'Gallery', onTap: onGalleryPressed!),
                   if (onCampaignPressed != null) _TopNavLink(label: 'Campaign', onTap: onCampaignPressed!),
                   if (onThirdLifePressed != null) _TopNavLink(label: 'Third Life', onTap: onThirdLifePressed!),
-                  if (onGalleryPressed != null) _TopNavLink(label: 'Gallery', onTap: onGalleryPressed!),
                   const SizedBox(width: 12),
                 ],
                 _PrimaryActionButton(
@@ -726,23 +726,23 @@ class EventCreditsSection extends StatelessWidget {
                 ? const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _CreditBlock(eyebrow: 'CLIENT', name: 'JES Tyre Care', tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment'),
+                      _CreditBlock(eyebrow: 'PRESENTED BY', name: 'JES Tyre Care', tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment'),
                       SizedBox(height: 32),
-                      _CreditBlock(eyebrow: 'DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
+                      _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
                     ],
                   )
                 : const Row(
                     children: [
                       Expanded(
                         child: _CreditBlock(
-                          eyebrow: 'CLIENT',
+                          eyebrow: 'PRESENTED BY',
                           name: 'JES Tyre Care',
                           tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
                         ),
                       ),
                       SizedBox(width: 48),
                       Expanded(
-                        child: _CreditBlock(eyebrow: 'DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
+                        child: _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
                       ),
                     ],
                   ),
