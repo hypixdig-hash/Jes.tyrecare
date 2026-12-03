@@ -3,8 +3,8 @@ import '../../../theme/app_colors.dart';
 
 /// Renders MAYINARC's architectural "Scrap Tyre Leaf Tree" elevation (A-101):
 /// a crisp 25-ft (7.62 m × 3.6 m base) conical silhouette filled with a
-/// continuous interlocking staggered tyre-leaf lattice.
-class TyreTreeGraphic extends StatelessWidget {
+/// continuous interlocking staggered tyre-leaf lattice, animated from base to apex.
+class TyreTreeGraphic extends StatefulWidget {
   final double width;
   final double height;
   final Color tyreStrokeColor;
@@ -19,14 +19,47 @@ class TyreTreeGraphic extends StatelessWidget {
   });
 
   @override
+  State<TyreTreeGraphic> createState() => _TyreTreeGraphicState();
+}
+
+class _TyreTreeGraphicState extends State<TyreTreeGraphic>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    _progress = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
-      height: height,
-      child: CustomPaint(
-        painter: _ScrapTyreLeafTreePainter(
-          strokeColor: tyreStrokeColor,
-          accentColor: topperColor,
+      width: widget.width,
+      height: widget.height,
+      child: AnimatedBuilder(
+        animation: _progress,
+        builder: (context, _) => CustomPaint(
+          painter: _ScrapTyreLeafTreePainter(
+            strokeColor: widget.tyreStrokeColor,
+            accentColor: widget.topperColor,
+            progress: _progress.value,
+          ),
         ),
       ),
     );
@@ -36,15 +69,16 @@ class TyreTreeGraphic extends StatelessWidget {
 class _ScrapTyreLeafTreePainter extends CustomPainter {
   final Color strokeColor;
   final Color accentColor;
+  final double progress;
 
   _ScrapTyreLeafTreePainter({
     required this.strokeColor,
     required this.accentColor,
+    required this.progress,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    // A-101 proportion: 7.62 m height × 3.6 m base diameter (~1 : 2.12)
     const double topPad = 14;
     const double bottomPad = 10;
     final double treeHeight = size.height - topPad - bottomPad;
@@ -65,7 +99,7 @@ class _ScrapTyreLeafTreePainter extends CustomPainter {
     canvas.drawPath(
       conePath,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.03)
+        ..color = strokeColor.withValues(alpha: 0.03 * progress)
         ..style = PaintingStyle.fill,
     );
 
@@ -77,21 +111,24 @@ class _ScrapTyreLeafTreePainter extends CustomPainter {
     const int rows = 20;
     final double cellW = baseWidth / cols;
     final double rowStepY = treeHeight / rows;
-    // Tall pointed hexagonal leaf proportions (matching A-101)
     final double leafH = rowStepY * 1.34;
     final double halfW = cellW * 0.5;
     final double halfH = leafH * 0.5;
     final double shoulderH = leafH * 0.24;
 
-    final latticePaint = Paint()
-      ..color = strokeColor.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeJoin = StrokeJoin.round;
+    final double visibleRows = progress * (rows + 1);
 
     for (int row = 0; row <= rows + 1; row++) {
+      if (row > visibleRows) break;
+      final double rowAlpha = (visibleRows - row).clamp(0.0, 1.0);
       final double cy = bottomY - row * rowStepY;
       final double xOffset = row.isOdd ? halfW : 0.0;
+
+      final latticePaint = Paint()
+        ..color = strokeColor.withValues(alpha: 0.85 * rowAlpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..strokeJoin = StrokeJoin.round;
 
       for (int col = -1; col <= cols + 1; col++) {
         final double cx = leftX + col * cellW + xOffset;
@@ -114,30 +151,35 @@ class _ScrapTyreLeafTreePainter extends CustomPainter {
     canvas.drawPath(
       conePath,
       Paint()
-        ..color = strokeColor
+        ..color = strokeColor.withValues(alpha: progress)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.miter,
     );
 
-    // Subtle warm-gold apex star/diamond accent
-    final apexDiamond = Path()
-      ..moveTo(centerX, topY - 7)
-      ..lineTo(centerX + 5, topY)
-      ..lineTo(centerX, topY + 7)
-      ..lineTo(centerX - 5, topY)
-      ..close();
-    canvas.drawPath(
-      apexDiamond,
-      Paint()
-        ..color = accentColor
-        ..style = PaintingStyle.fill,
-    );
+    // Warm-gold apex star/diamond accent reveals at the peak
+    final double apexProgress = ((progress - 0.72) / 0.28).clamp(0.0, 1.0);
+    if (apexProgress > 0) {
+      final double scale = 0.6 + 0.4 * apexProgress;
+      final apexDiamond = Path()
+        ..moveTo(centerX, topY - 7 * scale)
+        ..lineTo(centerX + 5 * scale, topY)
+        ..lineTo(centerX, topY + 7 * scale)
+        ..lineTo(centerX - 5 * scale, topY)
+        ..close();
+      canvas.drawPath(
+        apexDiamond,
+        Paint()
+          ..color = accentColor.withValues(alpha: apexProgress)
+          ..style = PaintingStyle.fill,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _ScrapTyreLeafTreePainter oldDelegate) {
     return oldDelegate.strokeColor != strokeColor ||
-        oldDelegate.accentColor != accentColor;
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.progress != progress;
   }
 }

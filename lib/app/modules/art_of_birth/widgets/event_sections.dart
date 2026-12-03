@@ -11,12 +11,25 @@ const String _kMapsUrl = 'https://maps.app.goo.gl/reSKHqQzi417upja8';
 
 class EventTopBar extends StatelessWidget {
   final VoidCallback onRsvpPressed;
+  final VoidCallback? onJourneyPressed;
+  final VoidCallback? onCampaignPressed;
+  final VoidCallback? onThirdLifePressed;
+  final VoidCallback? onGalleryPressed;
 
-  const EventTopBar({super.key, required this.onRsvpPressed});
+  const EventTopBar({
+    super.key,
+    required this.onRsvpPressed,
+    this.onJourneyPressed,
+    this.onCampaignPressed,
+    this.onThirdLifePressed,
+    this.onGalleryPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 640;
+    final width = MediaQuery.of(context).size.width;
+    final isMobile = width < 640;
+    final showNavLinks = width >= 860;
 
     return Container(
       width: double.infinity,
@@ -28,10 +41,10 @@ class EventTopBar extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 16),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 14),
             child: Row(
               children: [
-                // Stand-in JES circular badge (to be replaced with official logo)
+                // Stand-in JES circular badge
                 Container(
                   width: 34,
                   height: 34,
@@ -52,8 +65,56 @@ class EventTopBar extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                // _PrimaryActionButton(label: 'RSVP', onTap: onRsvpPressed, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10)),
+                if (showNavLinks) ...[
+                  if (onJourneyPressed != null) _TopNavLink(label: 'Journey', onTap: onJourneyPressed!),
+                  if (onCampaignPressed != null) _TopNavLink(label: 'Campaign', onTap: onCampaignPressed!),
+                  if (onThirdLifePressed != null) _TopNavLink(label: 'Third Life', onTap: onThirdLifePressed!),
+                  if (onGalleryPressed != null) _TopNavLink(label: 'Gallery', onTap: onGalleryPressed!),
+                  const SizedBox(width: 12),
+                ],
+                _PrimaryActionButton(
+                  label: isMobile ? 'Enter' : 'Enter Giveaway',
+                  onTap: onRsvpPressed,
+                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 20, vertical: 10),
+                ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopNavLink extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _TopNavLink({required this.label, required this.onTap});
+
+  @override
+  State<_TopNavLink> createState() => _TopNavLinkState();
+}
+
+class _TopNavLinkState extends State<_TopNavLink> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              color: _hovered ? AppColors.primary : AppColors.textMuted,
+              fontSize: 13,
+              fontWeight: _hovered ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
         ),
@@ -129,9 +190,20 @@ class _HeroCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 750),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         const Text(
           'ART OF REBIRTH  ·  WASTE TO ART. TYRES TO TOMORROW.',
           style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
@@ -178,6 +250,7 @@ class _HeroCopy extends StatelessWidget {
           ],
         ),
       ],
+      ),
     );
   }
 }
@@ -359,11 +432,18 @@ class EventProcessSection extends StatelessWidget {
   }
 }
 
-class _ProcessPhotoCard extends StatelessWidget {
+class _ProcessPhotoCard extends StatefulWidget {
   final String assetPath;
   final String caption;
 
   const _ProcessPhotoCard({required this.assetPath, required this.caption});
+
+  @override
+  State<_ProcessPhotoCard> createState() => _ProcessPhotoCardState();
+}
+
+class _ProcessPhotoCardState extends State<_ProcessPhotoCard> {
+  bool _hovered = false;
 
   void _showFullImage(BuildContext context) {
     showDialog<void>(
@@ -388,12 +468,12 @@ class _ProcessPhotoCard extends StatelessWidget {
               Flexible(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: InteractiveViewer(minScale: 1.0, maxScale: 3.0, child: Image.asset(assetPath, fit: BoxFit.contain)),
+                  child: InteractiveViewer(minScale: 1.0, maxScale: 3.0, child: Image.asset(widget.assetPath, fit: BoxFit.contain)),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                caption,
+                widget.caption,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.surface.withValues(alpha: 0.9), fontSize: 13, height: 1.4),
               ),
@@ -408,13 +488,28 @@ class _ProcessPhotoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: () => _showFullImage(context),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(
+              color: _hovered ? AppColors.accent : AppColors.border,
+              width: _hovered ? 1.5 : 1,
+            ),
+            boxShadow: _hovered
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : [],
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -425,13 +520,17 @@ class _ProcessPhotoCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(assetPath, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                    Image.asset(widget.assetPath, fit: BoxFit.cover, alignment: Alignment.topCenter),
                     Positioned(
                       right: 10,
                       bottom: 10,
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(3)),
+                        decoration: BoxDecoration(
+                          color: _hovered ? AppColors.primary : Colors.black.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
                         child: const Icon(Icons.open_in_full, color: AppColors.surface, size: 16),
                       ),
                     ),
@@ -440,7 +539,7 @@ class _ProcessPhotoCard extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(14),
-                child: Text(caption, style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5)),
+                child: Text(widget.caption, style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5)),
               ),
             ],
           ),
@@ -823,6 +922,7 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                     return _RsvpConfirmation(
                       participantName: controller.nameController.text.trim(),
                       instagramHandle: controller.instagramController.text.trim(),
+                      onDownloadAgain: controller.downloadPoster,
                       onReset: controller.resetRsvp,
                     );
                   }
@@ -832,31 +932,42 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (isMobile) ...[
-                          _RsvpInput(controller: controller.nameController, hint: 'Full Name *'),
+                          _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
                           const SizedBox(height: 12),
-                          _RsvpInput(controller: controller.contactController, hint: 'Phone / WhatsApp Number *'),
+                          _RsvpInput(
+                            controller: controller.contactController,
+                            hint: 'Phone / WhatsApp Number *',
+                            icon: Icons.phone_outlined,
+                            isPhone: true,
+                          ),
                           const SizedBox(height: 12),
-                          _RsvpInput(controller: controller.instagramController, hint: 'Instagram Handle (e.g. @username) *'),
+                          _RsvpInput(
+                            controller: controller.instagramController,
+                            hint: 'Instagram Handle (e.g. @username) *',
+                            icon: Icons.alternate_email,
+                          ),
                           const SizedBox(height: 12),
-                          _RsvpInput(controller: controller.vehicleController, hint: 'Car / Vehicle Model (optional)', requiredField: false),
-                          // const SizedBox(height: 12),
-                          // _RsvpInput(
-                          //   controller: controller.locationController,
-                          //   hint: 'Location / Area (for tyre collection, optional)',
-                          //   requiredField: false,
-                          // ),
-                          // const SizedBox(height: 12),
-                          // _RsvpInput(controller: controller.tyreCountController, hint: 'Number of Discarded Tyres (optional)', requiredField: false),
+                          _RsvpInput(
+                            controller: controller.vehicleController,
+                            hint: 'Car / Vehicle Model (optional)',
+                            icon: Icons.directions_car_outlined,
+                            requiredField: false,
+                          ),
                         ] else ...[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: _RsvpInput(controller: controller.nameController, hint: 'Full Name *'),
+                                child: _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
-                                child: _RsvpInput(controller: controller.contactController, hint: 'Phone / WhatsApp Number *'),
+                                child: _RsvpInput(
+                                  controller: controller.contactController,
+                                  hint: 'Phone / WhatsApp Number *',
+                                  icon: Icons.phone_outlined,
+                                  isPhone: true,
+                                ),
                               ),
                             ],
                           ),
@@ -865,39 +976,23 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: _RsvpInput(controller: controller.instagramController, hint: 'Instagram Handle (e.g. @username) *'),
+                                child: _RsvpInput(
+                                  controller: controller.instagramController,
+                                  hint: 'Instagram Handle (e.g. @username) *',
+                                  icon: Icons.alternate_email,
+                                ),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
                                 child: _RsvpInput(
                                   controller: controller.vehicleController,
                                   hint: 'Car / Vehicle Model (optional)',
+                                  icon: Icons.directions_car_outlined,
                                   requiredField: false,
                                 ),
                               ),
                             ],
                           ),
-                          // const SizedBox(height: 14),
-                          // Row(
-                          //   crossAxisAlignment: CrossAxisAlignment.start,
-                          //   children: [
-                          //     Expanded(
-                          //       child: _RsvpInput(
-                          //         controller: controller.locationController,
-                          //         hint: 'Location / Area (for tyre collection, optional)',
-                          //         requiredField: false,
-                          //       ),
-                          //     ),
-                          //     const SizedBox(width: 14),
-                          //     Expanded(
-                          //       child: _RsvpInput(
-                          //         controller: controller.tyreCountController,
-                          //         hint: 'Number of Discarded Tyres (optional)',
-                          //         requiredField: false,
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                         ],
                         const SizedBox(height: 18),
                         // Participation checklist confirmation
@@ -963,24 +1058,43 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
 class _RsvpInput extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
+  final IconData? icon;
   final bool requiredField;
+  final bool isPhone;
 
-  const _RsvpInput({required this.controller, required this.hint, this.requiredField = true});
+  const _RsvpInput({
+    required this.controller,
+    required this.hint,
+    this.icon,
+    this.requiredField = true,
+    this.isPhone = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      keyboardType: isPhone ? TextInputType.phone : TextInputType.text,
       style: const TextStyle(color: AppColors.surface, fontSize: 14),
       validator: (value) {
-        if (requiredField && (value == null || value.trim().isEmpty)) {
+        final trimmed = value?.trim() ?? '';
+        if (requiredField && trimmed.isEmpty) {
           return 'Required';
+        }
+        if (isPhone && trimmed.isNotEmpty) {
+          final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+          if (digits.length < 7) {
+            return 'Enter a valid phone number';
+          }
         }
         return null;
       },
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(color: AppColors.surface.withValues(alpha: 0.55), fontSize: 14),
+        prefixIcon: icon != null
+            ? Icon(icon, color: AppColors.surface.withValues(alpha: 0.65), size: 18)
+            : null,
         filled: true,
         fillColor: AppColors.primaryLight.withValues(alpha: 0.45),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -1009,9 +1123,15 @@ class _RsvpInput extends StatelessWidget {
 class _RsvpConfirmation extends StatelessWidget {
   final String participantName;
   final String instagramHandle;
+  final VoidCallback onDownloadAgain;
   final VoidCallback onReset;
 
-  const _RsvpConfirmation({required this.participantName, required this.instagramHandle, required this.onReset});
+  const _RsvpConfirmation({
+    required this.participantName,
+    required this.instagramHandle,
+    required this.onDownloadAgain,
+    required this.onReset,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1033,8 +1153,7 @@ class _RsvpConfirmation extends StatelessWidget {
               Expanded(
                 child: Text(
                   'You\'re entered, $participantName ($instagramHandle)! '
-                  'Good luck — winners will be announced on December 31st. '
-                  'Start the new year on fresh tyres! 🛞',
+                  'Winners will be announced on December 31st — start the new year on fresh tyres!',
                   style: const TextStyle(color: AppColors.surface, fontSize: 14, height: 1.5),
                 ),
               ),
@@ -1046,21 +1165,28 @@ class _RsvpConfirmation extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(3),
               border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.download_rounded, color: AppColors.accent, size: 18),
-                SizedBox(width: 10),
-                Expanded(
+                const Icon(Icons.download_rounded, color: AppColors.accent, size: 18),
+                const SizedBox(width: 10),
+                const Expanded(
                   child: Text(
-                    'Your "Art Of Rebirth" poster is downloading to your device — '
-                    'share it on your WhatsApp Status or Instagram Story and tag @jes.tyrecare to increase your chances! 🎄',
+                    'Your "Art Of Rebirth" poster is downloading — share it on your WhatsApp Status or Instagram Story and tag @jes.tyrecare.',
                     style: TextStyle(color: AppColors.surface, fontSize: 13, height: 1.4),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                TextButton(
+                  onPressed: onDownloadAgain,
+                  child: const Text(
+                    'Download again',
+                    style: TextStyle(color: AppColors.accent, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],

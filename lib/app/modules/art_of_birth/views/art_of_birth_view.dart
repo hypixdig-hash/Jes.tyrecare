@@ -12,9 +12,26 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButton: Obx(
+        () => controller.showBackToTop.value
+            ? FloatingActionButton.small(
+                onPressed: controller.scrollToTop,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.accent,
+                tooltip: 'Back to top',
+                child: const Icon(Icons.keyboard_arrow_up),
+              )
+            : const SizedBox.shrink(),
+      ),
       body: Column(
         children: [
-          EventTopBar(onRsvpPressed: controller.scrollToRsvp),
+          EventTopBar(
+            onRsvpPressed: controller.scrollToRsvp,
+            onJourneyPressed: controller.scrollToJourney,
+            onCampaignPressed: controller.scrollToCampaign,
+            onThirdLifePressed: controller.scrollToThirdLife,
+            onGalleryPressed: controller.scrollToGallery,
+          ),
           Expanded(
             child: SingleChildScrollView(
               controller: controller.scrollController,
@@ -27,13 +44,13 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
                   ),
                   const EventStatsStrip(),
                   EventProcessSection(key: controller.journeyKey),
-                  const EventGiveawaySection(),
+                  EventGiveawaySection(key: controller.campaignKey),
                   ThirdLifeSection(key: controller.thirdLifeKey),
                   const TyresAndNatureSection(),
                   const ArtistsAndMovementSection(),
                   const TributesSection(),
                   const EventCreditsSection(),
-                  const EventGallerySection(),
+                  EventGallerySection(key: controller.galleryKey),
                   const RecognitionSection(),
                   EventRsvpSection(key: controller.rsvpKey),
                   const EventFooter(),

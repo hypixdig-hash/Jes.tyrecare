@@ -6,7 +6,9 @@ import '../../../data/services/poster_download.dart';
 class ArtOfBirthController extends GetxController {
   final scrollController = ScrollController();
   final journeyKey = GlobalKey();
+  final campaignKey = GlobalKey();
   final thirdLifeKey = GlobalKey();
+  final galleryKey = GlobalKey();
   final rsvpKey = GlobalKey();
 
   final formKey = GlobalKey<FormState>();
@@ -22,9 +24,34 @@ class ArtOfBirthController extends GetxController {
   final RxBool isSubmitting = false.obs;
   final RxBool isSubmitted = false.obs;
   final RxBool submitFailed = false.obs;
+  final RxBool showBackToTop = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final shouldShow = scrollController.hasClients && scrollController.offset > 420;
+    if (shouldShow != showBackToTop.value) {
+      showBackToTop.value = shouldShow;
+    }
+  }
+
+  void scrollToTop() {
+    if (!scrollController.hasClients) return;
+    scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOutCubic,
+    );
+  }
 
   void scrollToJourney() => _scrollToKey(journeyKey);
+  void scrollToCampaign() => _scrollToKey(campaignKey);
   void scrollToThirdLife() => _scrollToKey(thirdLifeKey);
+  void scrollToGallery() => _scrollToKey(galleryKey);
   void scrollToRsvp() => _scrollToKey(rsvpKey);
 
   void _scrollToKey(GlobalKey key) {
@@ -43,6 +70,8 @@ class ArtOfBirthController extends GetxController {
       showRulesError.value = false;
     }
   }
+
+  Future<void> downloadPoster() => triggerPosterDownload();
 
   Future<void> submitRsvp() async {
     if (isSubmitting.value) return;
@@ -101,6 +130,7 @@ class ArtOfBirthController extends GetxController {
 
   @override
   void onClose() {
+    scrollController.removeListener(_onScroll);
     scrollController.dispose();
     nameController.dispose();
     contactController.dispose();
