@@ -5,6 +5,8 @@ import '../../../data/services/poster_download.dart';
 
 class ArtOfBirthController extends GetxController {
   final scrollController = ScrollController();
+  final journeyKey = GlobalKey();
+  final thirdLifeKey = GlobalKey();
   final rsvpKey = GlobalKey();
 
   final formKey = GlobalKey<FormState>();
@@ -12,6 +14,8 @@ class ArtOfBirthController extends GetxController {
   final contactController = TextEditingController();
   final instagramController = TextEditingController();
   final vehicleController = TextEditingController();
+  final locationController = TextEditingController();
+  final tyreCountController = TextEditingController();
 
   final RxBool agreedToRules = false.obs;
   final RxBool showRulesError = false.obs;
@@ -19,8 +23,12 @@ class ArtOfBirthController extends GetxController {
   final RxBool isSubmitted = false.obs;
   final RxBool submitFailed = false.obs;
 
-  void scrollToRsvp() {
-    final context = rsvpKey.currentContext;
+  void scrollToJourney() => _scrollToKey(journeyKey);
+  void scrollToThirdLife() => _scrollToKey(thirdLifeKey);
+  void scrollToRsvp() => _scrollToKey(rsvpKey);
+
+  void _scrollToKey(GlobalKey key) {
+    final context = key.currentContext;
     if (context == null) return;
     Scrollable.ensureVisible(
       context,
@@ -52,20 +60,26 @@ class ArtOfBirthController extends GetxController {
     final mobile = contactController.text.trim();
     final instagram = instagramController.text.trim();
     final vehicle = vehicleController.text.trim();
-    final remarks = vehicle.isEmpty
-        ? 'IG: $instagram | Event: ART OF REBIRTH'
-        : 'IG: $instagram | Car: $vehicle | Event: ART OF REBIRTH';
+    final location = locationController.text.trim();
+    final tyres = tyreCountController.text.trim();
+
+    final parts = <String>[
+      'IG: $instagram',
+      if (vehicle.isNotEmpty) 'Car: $vehicle',
+      if (location.isNotEmpty) 'Location: $location',
+      if (tyres.isNotEmpty) 'Tyres: $tyres',
+      'Initiative: TYRE REBORN',
+    ];
 
     final ok = await GoogleFormService.submitGiveawayEntry(
       name: name,
       mobileNumber: mobile,
-      remarks: remarks,
+      remarks: parts.join(' | '),
     );
 
     isSubmitting.value = false;
     if (ok) {
       isSubmitted.value = true;
-      // Automatically trigger the poster download for the customer
       await triggerPosterDownload();
     } else {
       submitFailed.value = true;
@@ -77,6 +91,8 @@ class ArtOfBirthController extends GetxController {
     contactController.clear();
     instagramController.clear();
     vehicleController.clear();
+    locationController.clear();
+    tyreCountController.clear();
     agreedToRules.value = false;
     showRulesError.value = false;
     submitFailed.value = false;
@@ -90,6 +106,8 @@ class ArtOfBirthController extends GetxController {
     contactController.dispose();
     instagramController.dispose();
     vehicleController.dispose();
+    locationController.dispose();
+    tyreCountController.dispose();
     super.onClose();
   }
 }

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../data/services/external_link.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
 import 'tyre_tree_graphic.dart';
+
+const String _kInstagramUrl =
+    'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0bjFjZDFjMzU5';
+const String _kMapsUrl = 'https://maps.app.goo.gl/reSKHqQzi417upja8';
 
 class EventTopBar extends StatelessWidget {
   final VoidCallback onRsvpPressed;
@@ -47,7 +52,7 @@ class EventTopBar extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                _PrimaryActionButton(label: 'RSVP', onTap: onRsvpPressed, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10)),
+                // _PrimaryActionButton(label: 'RSVP', onTap: onRsvpPressed, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10)),
               ],
             ),
           ),
@@ -59,8 +64,10 @@ class EventTopBar extends StatelessWidget {
 
 class EventHeroSection extends StatelessWidget {
   final VoidCallback onReservePressed;
+  final VoidCallback onExplorePressed;
+  final VoidCallback onJourneyPressed;
 
-  const EventHeroSection({super.key, required this.onReservePressed});
+  const EventHeroSection({super.key, required this.onReservePressed, required this.onExplorePressed, required this.onJourneyPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +86,12 @@ class EventHeroSection extends StatelessWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _HeroCopy(isMobile: true, onReservePressed: onReservePressed),
+                      _HeroCopy(
+                        isMobile: true,
+                        onReservePressed: onReservePressed,
+                        onExplorePressed: onExplorePressed,
+                        onJourneyPressed: onJourneyPressed,
+                      ),
                       const SizedBox(height: 44),
                       const Center(child: TyreTreeGraphic(width: 210, height: 245)),
                     ],
@@ -87,7 +99,15 @@ class EventHeroSection extends StatelessWidget {
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(flex: 6, child: _HeroCopy(isMobile: false, onReservePressed: onReservePressed)),
+                      Expanded(
+                        flex: 6,
+                        child: _HeroCopy(
+                          isMobile: false,
+                          onReservePressed: onReservePressed,
+                          onExplorePressed: onExplorePressed,
+                          onJourneyPressed: onJourneyPressed,
+                        ),
+                      ),
                       const SizedBox(width: 48),
                       const Expanded(flex: 4, child: Center(child: TyreTreeGraphic(width: 250, height: 290))),
                     ],
@@ -102,8 +122,10 @@ class EventHeroSection extends StatelessWidget {
 class _HeroCopy extends StatelessWidget {
   final bool isMobile;
   final VoidCallback onReservePressed;
+  final VoidCallback onExplorePressed;
+  final VoidCallback onJourneyPressed;
 
-  const _HeroCopy({required this.isMobile, required this.onReservePressed});
+  const _HeroCopy({required this.isMobile, required this.onReservePressed, required this.onExplorePressed, required this.onJourneyPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -111,33 +133,50 @@ class _HeroCopy extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'ART OF REBIRTH  ·  10 YEARS AT ANGAMALY',
+          'ART OF REBIRTH  ·  WASTE TO ART. TYRES TO TOMORROW.',
           style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
         ),
         const SizedBox(height: 18),
         Text(
-          'A 25-foot Christmas\ntree, made from\nrecycled tyres',
+          'TYRE REBORN',
           style: TextStyle(
             fontFamily: 'Georgia',
             color: AppColors.text,
-            fontSize: isMobile ? 34 : 46,
+            fontSize: isMobile ? 38 : 52,
             fontWeight: FontWeight.w400,
-            height: 1.15,
+            height: 1.1,
             letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
+        Text(
+          '25-Foot Recycled Automobile Tyre Christmas Tree',
+          style: TextStyle(fontFamily: 'Georgia', color: AppColors.primary, fontSize: isMobile ? 19 : 22, fontWeight: FontWeight.w400, height: 1.3),
+        ),
+        const SizedBox(height: 18),
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 480),
-          child: Text(
-            'Waste turned into art — standing in front of our Angamaly outlet. '
-            'Celebrate 10 years of JES Tyre Care x MAYINARC and stand a chance '
-            'to win a brand-new set of tyres for your car!',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 16, height: 1.65),
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: const Text(
+            'An environmental awareness initiative by JES Tyre Care and MAYINARC — '
+            'celebrating 14 years in Angamaly by turning discarded tyres into public art '
+            'and giving materials a third life through responsible recycling.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.65),
           ),
         ),
-        const SizedBox(height: 32),
-        _PrimaryActionButton(label: 'Enter Giveaway', onTap: onReservePressed, padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15)),
+        const SizedBox(height: 30),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _PrimaryActionButton(
+              label: 'Participate in Tyre Recycling',
+              onTap: onReservePressed,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            ),
+            _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
+            _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+          ],
+        ),
       ],
     );
   }
@@ -227,16 +266,18 @@ class EventProcessSection extends StatelessWidget {
   const EventProcessSection({super.key});
 
   static const List<Map<String, String>> _steps = [
-    {'num': '01', 'title': 'Collect'},
-    {'num': '02', 'title': 'Build'},
-    {'num': '03', 'title': 'Illuminate'},
-    {'num': '04', 'title': 'Unveil'},
+    {'num': '01', 'title': 'Collection'},
+    {'num': '02', 'title': 'Sorting & Selection'},
+    {'num': '03', 'title': 'Creative Design'},
+    {'num': '04', 'title': 'Transformation'},
+    {'num': '05', 'title': '25-ft Build'},
+    {'num': '06', 'title': 'Exhibition'},
   ];
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final isMobile = width < 700;
+    final isMobile = width < 760;
 
     return Container(
       width: double.infinity,
@@ -250,7 +291,7 @@ class EventProcessSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'PROCESS',
+                  'HOW WASTE CHANGES INTO ART',
                   style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                 ),
                 const SizedBox(height: 10),
@@ -259,30 +300,149 @@ class EventProcessSection extends StatelessWidget {
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 32),
-                isMobile
-                    ? Column(
-                        children: _steps
-                            .map(
-                              (step) => Padding(
-                                padding: const EdgeInsets.only(bottom: 24),
-                                child: _ProcessStepCard(number: step['num']!, title: step['title']!),
-                              ),
-                            )
-                            .toList(),
-                      )
-                    : Row(
-                        children: List.generate(_steps.length, (i) {
-                          final step = _steps[i];
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(right: i < _steps.length - 1 ? 24 : 0),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cols = isMobile ? 2 : 3;
+                    final itemWidth = (constraints.maxWidth - (cols - 1) * 20) / cols;
+                    return Wrap(
+                      spacing: 20,
+                      runSpacing: 24,
+                      children: _steps
+                          .map(
+                            (step) => SizedBox(
+                              width: itemWidth,
                               child: _ProcessStepCard(number: step['num']!, title: step['title']!),
                             ),
-                          );
-                        }),
+                          )
+                          .toList(),
+                    );
+                  },
+                ),
+                const SizedBox(height: 36),
+                isMobile
+                    ? const Column(
+                        children: [
+                          _ProcessPhotoCard(
+                            assetPath: 'assets/images/process_1.jpg',
+                            caption: 'Material preparation & cutting — transforming discarded tyres into structural elements.',
+                          ),
+                          SizedBox(height: 16),
+                          _ProcessPhotoCard(
+                            assetPath: 'assets/images/process_2.jpg',
+                            caption: 'Collaborative fabrication — artists and craftsmen shaping the 25-foot framework.',
+                          ),
+                        ],
+                      )
+                    : const Row(
+                        children: [
+                          Expanded(
+                            child: _ProcessPhotoCard(
+                              assetPath: 'assets/images/process_1.jpg',
+                              caption: 'Material preparation & cutting — transforming discarded tyres into structural elements.',
+                            ),
+                          ),
+                          SizedBox(width: 20),
+                          Expanded(
+                            child: _ProcessPhotoCard(
+                              assetPath: 'assets/images/process_2.jpg',
+                              caption: 'Collaborative fabrication — artists and craftsmen shaping the 25-foot framework.',
+                            ),
+                          ),
+                        ],
                       ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProcessPhotoCard extends StatelessWidget {
+  final String assetPath;
+  final String caption;
+
+  const _ProcessPhotoCard({required this.assetPath, required this.caption});
+
+  void _showFullImage(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.85),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960, maxHeight: 820),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const Icon(Icons.close, color: AppColors.surface, size: 28),
+                  tooltip: 'Close',
+                ),
+              ),
+              Flexible(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: InteractiveViewer(minScale: 1.0, maxScale: 3.0, child: Image.asset(assetPath, fit: BoxFit.contain)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                caption,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.surface.withValues(alpha: 0.9), fontSize: 13, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _showFullImage(context),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: AppColors.border, width: 1),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(assetPath, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(3)),
+                        child: const Icon(Icons.open_in_full, color: AppColors.surface, size: 16),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(caption, style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5)),
+              ),
+            ],
           ),
         ),
       ),
@@ -350,20 +510,21 @@ class EventGiveawaySection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'CHRISTMAS & NEW YEAR GIVEAWAY',
+                  'TYRE RECYCLING & GIVEAWAY CAMPAIGN',
                   style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Win a brand-new set of tyres for your car',
+                  'Don\'t Leave a Tyre Behind. Give It a Second Life.',
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 10),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 620),
-                  child: Text(
-                    'We are also celebrating 10 years at our Angamaly outlet. Thank you for trusting us! '
-                    'Follow the steps below to participate:',
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: const Text(
+                    'Spot discarded automobile tyres harming nature, photograph them with their location, '
+                    'or join our 14-year Angamaly celebration giveaway to win a brand-new set of tyres for your car! '
+                    'Note: Collection arrangements, acceptance, and courier coordination must be confirmed with JES Tyre Care before dispatch.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.6),
                   ),
                 ),
@@ -391,6 +552,21 @@ class EventGiveawaySection extends StatelessWidget {
                           );
                         }),
                       ),
+                const SizedBox(height: 28),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    _SecondaryActionButton(
+                      label: 'Follow @jes.tyrecare on Instagram',
+                      onTap: () => openExternalUrl(_kInstagramUrl),
+                    ),
+                    _SecondaryActionButton(
+                      label: 'Directions to Angamaly Outlet',
+                      onTap: () => openExternalUrl(_kMapsUrl),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -516,10 +692,10 @@ class _CreditBlock extends StatelessWidget {
 class EventGallerySection extends StatelessWidget {
   const EventGallerySection({super.key});
 
-  static const List<Map<String, dynamic>> _items = [
-    {'label': 'Build photos', 'icon': Icons.photo_library_outlined},
-    {'label': 'Design render', 'icon': Icons.architecture_outlined},
-    {'label': 'Event video', 'icon': Icons.play_circle_outline},
+  static const List<Map<String, dynamic>> _placeholders = [
+    {'label': 'Steel fabrication', 'icon': Icons.architecture_outlined},
+    {'label': 'Final installation', 'icon': Icons.photo_library_outlined},
+    {'label': 'Promo & event video', 'icon': Icons.play_circle_outline},
   ];
 
   @override
@@ -538,13 +714,18 @@ class EventGallerySection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'GALLERY',
+                  'PROJECT GALLERY',
                   style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Visual archive of the journey',
+                  style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 24, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 20),
                 isMobile
                     ? Column(
-                        children: _items
+                        children: _placeholders
                             .map(
                               (item) => Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
@@ -554,11 +735,11 @@ class EventGallerySection extends StatelessWidget {
                             .toList(),
                       )
                     : Row(
-                        children: List.generate(_items.length, (i) {
-                          final item = _items[i];
+                        children: List.generate(_placeholders.length, (i) {
+                          final item = _placeholders[i];
                           return Expanded(
                             child: Padding(
-                              padding: EdgeInsets.only(right: i < _items.length - 1 ? 20 : 0),
+                              padding: EdgeInsets.only(right: i < _placeholders.length - 1 ? 20 : 0),
                               child: _GalleryPlaceholderCard(label: item['label'] as String, icon: item['icon'] as IconData),
                             ),
                           );
@@ -658,6 +839,14 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                           _RsvpInput(controller: controller.instagramController, hint: 'Instagram Handle (e.g. @username) *'),
                           const SizedBox(height: 12),
                           _RsvpInput(controller: controller.vehicleController, hint: 'Car / Vehicle Model (optional)', requiredField: false),
+                          // const SizedBox(height: 12),
+                          // _RsvpInput(
+                          //   controller: controller.locationController,
+                          //   hint: 'Location / Area (for tyre collection, optional)',
+                          //   requiredField: false,
+                          // ),
+                          // const SizedBox(height: 12),
+                          // _RsvpInput(controller: controller.tyreCountController, hint: 'Number of Discarded Tyres (optional)', requiredField: false),
                         ] else ...[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -688,6 +877,27 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                               ),
                             ],
                           ),
+                          // const SizedBox(height: 14),
+                          // Row(
+                          //   crossAxisAlignment: CrossAxisAlignment.start,
+                          //   children: [
+                          //     Expanded(
+                          //       child: _RsvpInput(
+                          //         controller: controller.locationController,
+                          //         hint: 'Location / Area (for tyre collection, optional)',
+                          //         requiredField: false,
+                          //       ),
+                          //     ),
+                          //     const SizedBox(width: 14),
+                          //     Expanded(
+                          //       child: _RsvpInput(
+                          //         controller: controller.tyreCountController,
+                          //         hint: 'Number of Discarded Tyres (optional)',
+                          //         requiredField: false,
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
                         ],
                         const SizedBox(height: 18),
                         // Participation checklist confirmation
@@ -877,11 +1087,70 @@ class EventFooter extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 28),
-            child: Text(
-              'JES Tyre Care  ·  Karukutty, TB Junction, SNDP Junction, Angamaly  ·  @jes.tyrecare',
-              style: TextStyle(color: AppColors.surface.withValues(alpha: 0.65), fontSize: 12, letterSpacing: 0.3),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Text(
+                  'JES Tyre Care  ·  Karukutty, TB Junction, SNDP Junction, Angamaly',
+                  style: TextStyle(color: AppColors.surface.withValues(alpha: 0.72), fontSize: 12, letterSpacing: 0.3),
+                ),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 8,
+                  children: [
+                    _FooterLink(
+                      icon: Icons.location_on_outlined,
+                      label: 'Google Maps',
+                      onTap: () => openExternalUrl(_kMapsUrl),
+                    ),
+                    _FooterLink(
+                      icon: Icons.camera_alt_outlined,
+                      label: '@jes.tyrecare',
+                      onTap: () => openExternalUrl(_kInstagramUrl),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterLink extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _FooterLink({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: AppColors.accent, size: 15),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.accent,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -958,6 +1227,45 @@ class _AccentSubmitButtonState extends State<_AccentSubmitButton> {
               widget.label,
               style: const TextStyle(color: AppColors.surface, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.5),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SecondaryActionButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _SecondaryActionButton({required this.label, required this.onTap});
+
+  @override
+  State<_SecondaryActionButton> createState() => _SecondaryActionButtonState();
+}
+
+class _SecondaryActionButtonState extends State<_SecondaryActionButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          decoration: BoxDecoration(
+            color: _hovered ? AppColors.primary.withValues(alpha: 0.08) : Colors.transparent,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.55)),
+          ),
+          child: Text(
+            widget.label,
+            style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.4),
           ),
         ),
       ),

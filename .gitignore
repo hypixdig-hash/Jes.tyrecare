@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Large local video assets (exceeds GitHub 100 MB limit)
+assets/video/

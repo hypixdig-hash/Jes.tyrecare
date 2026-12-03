@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 
-/// Renders the signature stacked recycled-tyre Christmas tree silhouette
-/// crowned with a gold topper, matching the JES Tyre Care x MAYINARC design.
+/// Renders MAYINARC's architectural "Scrap Tyre Leaf Tree" elevation (A-101):
+/// a crisp 25-ft (7.62 m × 3.6 m base) conical silhouette filled with a
+/// continuous interlocking staggered tyre-leaf lattice.
 class TyreTreeGraphic extends StatelessWidget {
   final double width;
   final double height;
@@ -12,7 +13,7 @@ class TyreTreeGraphic extends StatelessWidget {
   const TyreTreeGraphic({
     super.key,
     this.width = 240,
-    this.height = 280,
+    this.height = 340,
     this.tyreStrokeColor = AppColors.primary,
     this.topperColor = AppColors.accent,
   });
@@ -23,85 +24,120 @@ class TyreTreeGraphic extends StatelessWidget {
       width: width,
       height: height,
       child: CustomPaint(
-        painter: _TyreTreePainter(
-          tyreStrokeColor: tyreStrokeColor,
-          topperColor: topperColor,
+        painter: _ScrapTyreLeafTreePainter(
+          strokeColor: tyreStrokeColor,
+          accentColor: topperColor,
         ),
       ),
     );
   }
 }
 
-class _TyreTreePainter extends CustomPainter {
-  final Color tyreStrokeColor;
-  final Color topperColor;
+class _ScrapTyreLeafTreePainter extends CustomPainter {
+  final Color strokeColor;
+  final Color accentColor;
 
-  _TyreTreePainter({
-    required this.tyreStrokeColor,
-    required this.topperColor,
+  _ScrapTyreLeafTreePainter({
+    required this.strokeColor,
+    required this.accentColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    const int rows = 13;
-    final double topperRadius = size.width * 0.042;
-    final double topMargin = topperRadius * 2.4;
-    final double availableHeight = size.height - topMargin - 8;
-    final double rowSpacing = availableHeight / rows;
-    final double tyreRadius = rowSpacing * 0.44;
-
+    // A-101 proportion: 7.62 m height × 3.6 m base diameter (~1 : 2.12)
+    const double topPad = 14;
+    const double bottomPad = 10;
+    final double treeHeight = size.height - topPad - bottomPad;
+    final double baseWidth = (treeHeight / 2.05).clamp(0.0, size.width - 16);
     final double centerX = size.width / 2;
+    final double topY = topPad;
+    final double bottomY = topY + treeHeight;
+    final double leftX = centerX - baseWidth / 2;
+    final double rightX = centerX + baseWidth / 2;
 
-    // Gold topper circle
-    final topperPaint = Paint()
-      ..color = topperColor
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(
-      Offset(centerX, topperRadius + 2),
-      topperRadius,
-      topperPaint,
+    final conePath = Path()
+      ..moveTo(centerX, topY)
+      ..lineTo(rightX, bottomY)
+      ..lineTo(leftX, bottomY)
+      ..close();
+
+    // Subtle background tint inside the cone
+    canvas.drawPath(
+      conePath,
+      Paint()
+        ..color = strokeColor.withValues(alpha: 0.03)
+        ..style = PaintingStyle.fill,
     );
 
-    // Subtle vertical connector from topper to first tyre
-    final stemPaint = Paint()
-      ..color = tyreStrokeColor.withValues(alpha: 0.7)
-      ..strokeWidth = 1.4;
-    canvas.drawLine(
-      Offset(centerX, topperRadius * 2 + 2),
-      Offset(centerX, topMargin),
-      stemPaint,
-    );
+    // Clip the interlocking leaf-lattice cleanly to the cone silhouette
+    canvas.save();
+    canvas.clipPath(conePath);
 
-    // Tyre ring stroke paint
-    final ringPaint = Paint()
-      ..color = tyreStrokeColor
+    const int cols = 12;
+    const int rows = 20;
+    final double cellW = baseWidth / cols;
+    final double rowStepY = treeHeight / rows;
+    // Tall pointed hexagonal leaf proportions (matching A-101)
+    final double leafH = rowStepY * 1.34;
+    final double halfW = cellW * 0.5;
+    final double halfH = leafH * 0.5;
+    final double shoulderH = leafH * 0.24;
+
+    final latticePaint = Paint()
+      ..color = strokeColor.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.1
+      ..strokeJoin = StrokeJoin.round;
 
-    final innerRingPaint = Paint()
-      ..color = tyreStrokeColor.withValues(alpha: 0.35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
+    for (int row = 0; row <= rows + 1; row++) {
+      final double cy = bottomY - row * rowStepY;
+      final double xOffset = row.isOdd ? halfW : 0.0;
 
-    for (int row = 0; row < rows; row++) {
-      final int count = row + 1;
-      final double y = topMargin + row * rowSpacing + tyreRadius;
-      final double horizontalStep = tyreRadius * 2.02;
-      final double totalRowWidth = (count - 1) * horizontalStep;
-      final double startX = centerX - totalRowWidth / 2;
+      for (int col = -1; col <= cols + 1; col++) {
+        final double cx = leftX + col * cellW + xOffset;
+        final leaf = Path()
+          ..moveTo(cx, cy - halfH)
+          ..lineTo(cx + halfW, cy - shoulderH)
+          ..lineTo(cx + halfW, cy + shoulderH)
+          ..lineTo(cx, cy + halfH)
+          ..lineTo(cx - halfW, cy + shoulderH)
+          ..lineTo(cx - halfW, cy - shoulderH)
+          ..close();
 
-      for (int col = 0; col < count; col++) {
-        final double x = startX + col * horizontalStep;
-        final center = Offset(x, y);
-        canvas.drawCircle(center, tyreRadius, ringPaint);
-        canvas.drawCircle(center, tyreRadius * 0.48, innerRingPaint);
+        canvas.drawPath(leaf, latticePaint);
       }
     }
+
+    canvas.restore();
+
+    // Crisp outer architectural cone outline
+    canvas.drawPath(
+      conePath,
+      Paint()
+        ..color = strokeColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.miter,
+    );
+
+    // Subtle warm-gold apex star/diamond accent
+    final apexDiamond = Path()
+      ..moveTo(centerX, topY - 7)
+      ..lineTo(centerX + 5, topY)
+      ..lineTo(centerX, topY + 7)
+      ..lineTo(centerX - 5, topY)
+      ..close();
+    canvas.drawPath(
+      apexDiamond,
+      Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.fill,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _TyreTreePainter oldDelegate) {
-    return oldDelegate.tyreStrokeColor != tyreStrokeColor ||
-        oldDelegate.topperColor != topperColor;
+  bool shouldRepaint(covariant _ScrapTyreLeafTreePainter oldDelegate) {
+    return oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.accentColor != accentColor;
   }
 }
