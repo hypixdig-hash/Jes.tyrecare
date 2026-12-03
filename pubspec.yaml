@@ -62,6 +62,15 @@ flutter:
     - assets/images/art_of_rebirth.png
     - assets/images/process_1.jpg
     - assets/images/process_2.jpg
+    - assets/images/making_1.jpg
+    - assets/images/making_2.jpg
+    - assets/images/making_3.jpg
+    - assets/images/making_4.jpg
+    - assets/images/making_5.jpg
+    - assets/images/making_6.jpg
+    - assets/images/making_7.jpg
+    - assets/images/making_8.jpg
+    - assets/images/making_9.jpg
     - assets/images/shop_logo.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see

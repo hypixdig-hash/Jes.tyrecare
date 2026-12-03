@@ -784,15 +784,50 @@ class _CreditBlock extends StatelessWidget {
 class EventGallerySection extends StatelessWidget {
   const EventGallerySection({super.key});
 
-  static const List<Map<String, dynamic>> _placeholders = [
-    {'label': 'Steel fabrication', 'icon': Icons.architecture_outlined},
-    {'label': 'Final installation', 'icon': Icons.photo_library_outlined},
-    {'label': 'Promo & event video', 'icon': Icons.play_circle_outline},
+  static const List<Map<String, String>> _photos = [
+    {
+      'asset': 'assets/images/making_1.jpg',
+      'caption': 'Planning & architectural review — mapping the 25-foot tyre leaf layout.',
+    },
+    {
+      'asset': 'assets/images/making_2.jpg',
+      'caption': 'Precision cutting — shaping jigs and mounting templates together.',
+    },
+    {
+      'asset': 'assets/images/making_3.jpg',
+      'caption': 'Steel fabrication — welding the 25-foot conical framework.',
+    },
+    {
+      'asset': 'assets/images/making_4.jpg',
+      'caption': 'Frame alignment — inspecting and reinforcing upper steel tiers.',
+    },
+    {
+      'asset': 'assets/images/making_5.jpg',
+      'caption': 'Drilling tyre leaves — preparing hundreds of cut scrap tyre pieces.',
+    },
+    {
+      'asset': 'assets/images/making_6.jpg',
+      'caption': 'Strapping & fastening — assembling tyre-leaf strips by hand.',
+    },
+    {
+      'asset': 'assets/images/making_7.jpg',
+      'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.',
+    },
+    {
+      'asset': 'assets/images/making_8.jpg',
+      'caption': 'Night-shift mounting — securing tyre leaves onto the steel cone.',
+    },
+    {
+      'asset': 'assets/images/making_9.jpg',
+      'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 700;
+    final width = MediaQuery.of(context).size.width;
+    final isMobile = width < 640;
+    final isTablet = width >= 640 && width < 960;
 
     return Container(
       width: double.infinity,
@@ -811,67 +846,40 @@ class EventGallerySection extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Visual archive of the journey',
-                  style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 24, fontWeight: FontWeight.w400),
+                  'The making of TYRE REBORN — behind the scenes',
+                  style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w400),
                 ),
-                const SizedBox(height: 20),
-                isMobile
-                    ? Column(
-                        children: _placeholders
-                            .map(
-                              (item) => Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: _GalleryPlaceholderCard(label: item['label'] as String, icon: item['icon'] as IconData),
+                const SizedBox(height: 8),
+                const Text(
+                  'Tap any photo to view full size.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
+                const SizedBox(height: 24),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cols = isMobile ? 1 : (isTablet ? 2 : 3);
+                    final cardWidth = (constraints.maxWidth - (cols - 1) * 18) / cols;
+                    return Wrap(
+                      spacing: 18,
+                      runSpacing: 18,
+                      children: _photos
+                          .map(
+                            (p) => SizedBox(
+                              width: cardWidth,
+                              child: _ProcessPhotoCard(
+                                assetPath: p['asset']!,
+                                caption: p['caption']!,
                               ),
-                            )
-                            .toList(),
-                      )
-                    : Row(
-                        children: List.generate(_placeholders.length, (i) {
-                          final item = _placeholders[i];
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(right: i < _placeholders.length - 1 ? 20 : 0),
-                              child: _GalleryPlaceholderCard(label: item['label'] as String, icon: item['icon'] as IconData),
                             ),
-                          );
-                        }),
-                      ),
+                          )
+                          .toList(),
+                    );
+                  },
+                ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GalleryPlaceholderCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-
-  const _GalleryPlaceholderCard({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 150,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.galleryPlaceholder,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 26, color: AppColors.textMuted.withValues(alpha: 0.7)),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13, fontWeight: FontWeight.w500),
-          ),
-        ],
       ),
     );
   }
