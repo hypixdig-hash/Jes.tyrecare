@@ -232,19 +232,19 @@ class _HeroCopy extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 30),
-          // Wrap(
-          //   spacing: 12,
-          //   runSpacing: 12,
-          //   children: [
-          //     _PrimaryActionButton(
-          //       label: 'Participate in Give-Away',
-          //       onTap: onReservePressed,
-          //       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          //     ),
-          //     _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
-          //     _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
-          //   ],
-          // ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              // _PrimaryActionButton(
+              //   label: 'Participate in Give-Away',
+              //   onTap: onReservePressed,
+              //   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              // ),
+              _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
+              _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+            ],
+          ),
         ],
       ),
     );
