@@ -697,8 +697,8 @@ class EventGiveawaySection extends StatelessWidget {
                   children: [
                     _SecondaryActionButton(label: 'Download Poster', onTap: () => triggerCampaignPosterDownload()),
                     _SecondaryActionButton(label: 'Follow @jes.tyrecare on Instagram', onTap: () => openExternalUrl(_kInstagramUrl)),
+                    _SecondaryActionButton(label: 'Angamaly Branch Map', onTap: () => openExternalUrl(_kSndpMapUrl)),
                     _SecondaryActionButton(label: 'Karukutty Branch Map', onTap: () => openExternalUrl(_kKarukuttyMapUrl)),
-                    _SecondaryActionButton(label: 'SNDP Junction Branch Map', onTap: () => openExternalUrl(_kSndpMapUrl)),
                   ],
                 ),
               ],
