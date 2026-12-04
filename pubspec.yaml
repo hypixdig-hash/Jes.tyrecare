@@ -60,6 +60,7 @@ flutter:
 
   assets:
     - assets/images/art_of_rebirth.png
+    - assets/images/art_of_rebirth_poster.jpg
     - assets/images/process_1.jpg
     - assets/images/process_2.jpg
     - assets/images/making_1.jpg
