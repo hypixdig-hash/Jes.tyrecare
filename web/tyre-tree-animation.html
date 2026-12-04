@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tyre to Tree animation</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="Tyres roll in, spiral into a cone and transform into a lit Christmas tree with a star"></canvas>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ------------------------------------------------------------------ config */
+const qs = new URLSearchParams(location.search);
+const standalone = window.top === window;
+const CFG = {
+  position: qs.get('position') || 'left',
+  hold: Math.min(10, Math.max(1, parseFloat(qs.get('hold')) || 3)),
+  replay: qs.get('replay') !== '0',
+  autoplay: qs.get('autoplay') === '1',
+  loop: qs.get('loop') === '1',
+  freeze: qs.has('freeze') ? parseFloat(qs.get('freeze')) : null,
+  bg: qs.get('bg'),
+  tyres: 50,
+};
+if (CFG.bg) document.body.style.background = '#' + CFG.bg.replace(/[^0-9a-f]/gi, '');
+
+/* ----------------------------------------------------------------- helpers */
+const sat = (x) => Math.min(1, Math.max(0, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mod = (a, n) => ((a % n) + n) % n;
+const TAU = Math.PI * 2;
+const E = {
+  outCubic: (x) => 1 - Math.pow(1 - x, 3),
+  inCubic: (x) => x * x * x,
+  inOutCubic: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  outBack: (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  inBack: (x) => { const c1 = 1.70158, c3 = c1 + 1; return c3 * x * x * x - c1 * x * x; },
+  outElastic: (x) => { if (x <= 0) return 0; if (x >= 1) return 1; return Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * (TAU / 3)) + 1; },
+};
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ------------------------------------------------- tree shape (from the plan) */
+const H = 7.62, R0 = 1.8;
+const rAt = (y) => R0 * Math.max(0, 1 - y / H);
+const RING_Y = [0.14, 2, 4, 6];
+const TURNS = 6.2;
+const K = (TAU * TURNS) / H;
+const PHASE0 = Math.PI * 0.5;
+const helixAngle = (y) => PHASE0 + K * y;
+const TAN_B = R0 / H;
+const conePoint = (y, a, off, out) => { const r = rAt(y) + off; return out.set(r * Math.cos(a), y, r * Math.sin(a)); };
+const APEX_Y = H + 0.42;
+const STAR_LAND = 0.5;
+
+/* ------------------------------------------------------------ renderer/scene */
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 150);
+const camBase = new THREE.Vector3(0, 5.0, 21);
+
+const key = new THREE.DirectionalLight(0xfff0dd, 2.2); key.position.set(4, 9, 8); scene.add(key);
+const rimRed = new THREE.DirectionalLight(0xff4a3a, 1.3); rimRed.position.set(-9, 3, 2); scene.add(rimRed);
+const rimBlue = new THREE.DirectionalLight(0x4a78ff, 1.6); rimBlue.position.set(9, 4, -3); scene.add(rimBlue);
+
+const treeRoot = new THREE.Group(); scene.add(treeRoot);
+const treeSpin = new THREE.Group(); treeRoot.add(treeSpin);
+
+/* ---------------------------------------------------------------- textures */
+function radialTex(stops, size = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = radialTex([[0, 'rgba(255,255,255,1)'], [0.16, 'rgba(255,238,196,0.85)'], [0.45, 'rgba(255,190,90,0.26)'], [1, 'rgba(255,170,60,0)']]);
+const shadowTex = radialTex([[0, 'rgba(0,0,0,0.7)'], [0.55, 'rgba(0,0,0,0.28)'], [1, 'rgba(0,0,0,0)']]);
+function flareTex() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d'); g.translate(s / 2, s / 2);
+  for (const rot of [0, Math.PI / 2]) {
+    g.save(); g.rotate(rot);
+    const gr = g.createLinearGradient(-s / 2, 0, s / 2, 0);
+    gr.addColorStop(0, 'rgba(255,220,150,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-s / 2, 0); g.quadraticCurveTo(0, -7, s / 2, 0); g.quadraticCurveTo(0, 7, -s / 2, 0); g.fill();
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* --------------------------------------------------------------- materials */
+const PREMULT = {
+  transparent: true, depthWrite: false,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+};
+const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8c7a6, metalness: 1, roughness: 0.26, envMapIntensity: 1.0 });
+
+function treadTex() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  const Y = (v) => (1 - v) * s;
+  const t0 = 5 / 24, t1 = 16 / 24;
+  g.fillStyle = '#1b1c1f'; g.fillRect(0, 0, s, s);
+  g.fillStyle = '#121315'; g.fillRect(0, Y(t1), s, Y(t0) - Y(t1));
+  g.strokeStyle = '#34353a'; g.lineWidth = 3;
+  for (const v of [0.07, 0.11, 0.77, 0.81]) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(s, Y(v)); g.stroke(); }
+  g.fillStyle = '#2a2b2f';
+  for (let i = 0; i < 4; i++) for (const v of [0.035, 0.845]) g.fillRect(i * 64 + 10, Y(v) - 5, 40, 10);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+const tread = treadTex();
+
+const rubberMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tread, bumpMap: tread, bumpScale: 2.5, roughness: 0.68, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.8 });
+rubberMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aMorph;\nvarying float vMorph;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMorph = aMorph;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vMorph;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.5, 0.14) * vMorph;');
+};
+
+function lineMat(rgb, alpha) {
+  return new THREE.ShaderMaterial({
+    ...PREMULT,
+    uniforms: { uY: { value: 99 }, uColor: { value: new THREE.Vector3(...rgb) }, uAlpha: { value: alpha }, uFade: { value: 1 } },
+    vertexShader: `uniform float uY; varying float vEdge;
+      void main(){ vEdge = position.y - uY; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; uniform float uFade; varying float vEdge;
+      void main(){ if (vEdge < 0.0) discard;
+        float hot = 1.0 - smoothstep(0.0, 0.5, vEdge);
+        vec3 c = mix(uColor, vec3(1.0, 0.8, 0.45), hot * 0.75);
+        float a = min(uAlpha * (1.0 + hot * 2.0), 1.0) * uFade;
+        gl_FragColor = vec4(c * a, a); }`,
+  });
+}
+
+/* ------------------------------------------------------------------- tyres */
+const N = CFG.tyres, SEG = 6, SEGA = TAU / SEG, RT = 0.30, ROLL_S = 1.6;
+const v2 = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
+const tyreProfile = v2([
+  [0.170, -0.085], [0.205, -0.100], [0.245, -0.104], [0.280, -0.092], [0.297, -0.076],
+  [0.300, -0.056], [0.287, -0.050], [0.287, -0.036], [0.300, -0.030],
+  [0.300, -0.010], [0.287, -0.005], [0.287, 0.005], [0.300, 0.010],
+  [0.300, 0.030], [0.287, 0.036], [0.287, 0.050], [0.300, 0.056],
+  [0.297, 0.076], [0.280, 0.092], [0.245, 0.104], [0.205, 0.100], [0.170, 0.085],
+  [0.160, 0.060], [0.160, -0.060], [0.170, -0.085],
+]);
+const TREAD_STEPS = 16;
+const segGeo = new THREE.LatheGeometry(tyreProfile, TREAD_STEPS, 0, SEGA);
+{
+  const pos = segGeo.attributes.position, np = tyreProfile.length;
+  for (let i = 0; i <= TREAD_STEPS; i++) for (let j = 0; j < np; j++) {
+    const p = tyreProfile[j];
+    if (p.x < 0.279) continue;
+    if ((i + Math.floor(Math.abs(p.y) / 0.028)) % 4 !== 0) continue;
+    const q = i * np + j, k = 1 - 0.075;
+    pos.setXYZ(q, pos.getX(q) * k, pos.getY(q), pos.getZ(q) * k);
+  }
+  segGeo.computeVertexNormals();
+}
+const morphAttr = new THREE.InstancedBufferAttribute(new Float32Array(N * SEG), 1);
+morphAttr.setUsage(THREE.DynamicDrawUsage);
+segGeo.setAttribute('aMorph', morphAttr);
+const segMesh = new THREE.InstancedMesh(segGeo, rubberMat, N * SEG);
+segMesh.frustumCulled = false; segMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+treeRoot.add(segMesh);
+
+const shadowGeo = new THREE.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
+const tyreShadows = new THREE.InstancedMesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.55, toneMapped: false }), N);
+tyreShadows.frustumCulled = false; tyreShadows.renderOrder = -1;
+treeRoot.add(tyreShadows);
+const treeShadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+treeShadow.scale.set(5.6, 1, 5.6); treeShadow.position.y = 0.006; treeShadow.renderOrder = -2;
+treeRoot.add(treeShadow);
+
+/* --------------------------------------------------------------- tree base */
+const ringArcs = [];
+{
+  const y = RING_Y[0], r = rAt(y) + 0.03, h = 0.17;
+  const prof = v2([[r - 0.016, -h / 2], [r + 0.02, -h / 2], [r + 0.02, h / 2], [r - 0.016, h / 2], [r - 0.016, -h / 2]]);
+  const arc = new THREE.LatheGeometry(prof, 10, THREE.MathUtils.degToRad(1), THREE.MathUtils.degToRad(58));
+  const extras = [];
+  for (const deg of [0, 30]) {
+    const f = THREE.MathUtils.degToRad(deg), bx = Math.sin(f) * (r + 0.03), bz = Math.cos(f) * (r + 0.03);
+    const b = new THREE.SphereGeometry(0.045, 10, 8); b.translate(bx, 0, bz); extras.push(b);
+    const foot = new THREE.CylinderGeometry(0.06, 0.075, 0.07, 12); foot.translate(bx, -0.105, bz); extras.push(foot);
+  }
+  const geo = mergeGeometries([arc, ...extras]);
+  for (let k = 0; k < 6; k++) {
+    const holder = new THREE.Group(); holder.rotation.y = k * SEGA;
+    const pivot = new THREE.Group(); pivot.position.set(0, y, r);
+    const mesh = new THREE.Mesh(geo, chromeMat); mesh.position.set(0, 0, -r);
+    pivot.add(mesh); holder.add(pivot); treeSpin.add(holder);
+    ringArcs.push({ pivot, y, k });
+  }
+}
+const cap = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), chromeMat);
+cap.position.y = 7.55; treeSpin.add(cap);
+
+/* ------------------------------------- solid body and white rubber "leaves" */
+const geomRnd = rng(20261203);
+const tmpV = new THREE.Vector3();
+
+renderer.localClippingEnabled = true;
+const bodyClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -99);
+const BODY_H = H - 0.08, bodyPaint = { value: 99 };
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0xa9a59c, roughness: 0.95, metalness: 0, clippingPlanes: [bodyClip], envMapIntensity: 0.3 });
+bodyMat.onBeforeCompile = (sh) => {
+  sh.uniforms.uPaintY = bodyPaint;
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying float vBodyY;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\nvBodyY = position.y + ${(BODY_H / 2).toFixed(3)};`);
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uPaintY;\nvarying float vBodyY;')
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb * 0.03, diffuseColor.rgb, smoothstep(uPaintY - 0.15, uPaintY + 0.15, vBodyY));');
+};
+const body = new THREE.Mesh(new THREE.ConeGeometry(R0 - 0.03, BODY_H, 64, 1, true), bodyMat);
+body.position.y = BODY_H / 2; treeSpin.add(body);
+
+const LEAF_L = 0.74, LEAF_W = 0.36, PHI0 = 0.6, DPHI = 0.9;
+const LEAF_D0 = new THREE.Vector3(0, -Math.sin(PHI0), Math.cos(PHI0));
+const LEAF_N0 = new THREE.Vector3(0, Math.cos(PHI0), Math.sin(PHI0));
+function makeLeafGeo() {
+  const NU = 15, NV = 4, pos = [], col = [], idx = [];
+  for (let iu = 0; iu <= NU; iu++) {
+    const u = iu / NU, phi = PHI0 + DPHI * u;
+    const cz = (LEAF_L * (Math.sin(phi) - Math.sin(PHI0))) / DPHI, cy = (LEAF_L * (Math.cos(phi) - Math.cos(PHI0))) / DPHI;
+    const half = (LEAF_W / 2) * Math.pow(Math.max(0, 1 - Math.pow(u, 2.4)), 0.75) * (0.6 + 0.4 * Math.min(1, u * 6));
+    for (let iv = 0; iv <= NV; iv++) {
+      const v = (iv / NV) * 2 - 1;
+      const groove = iu > 0 && iu < NU && (iu + Math.abs(iv - NV / 2)) % 3 === 0;
+      const d = -0.035 * v * v - (groove ? 0.024 : 0);
+      pos.push(v * half, cy + Math.cos(phi) * d, cz + Math.sin(phi) * d);
+      const shade = groove ? 0.42 : 1;
+      col.push(shade, shade, shade);
+    }
+  }
+  for (let iu = 0; iu < NU; iu++) for (let iv = 0; iv < NV; iv++) {
+    const a = iu * (NV + 1) + iv, b = a + 1, c = a + NV + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const leaves = [];
+{
+  const XA = new THREE.Vector3(1, 0, 0), YA = new THREE.Vector3(0, 1, 0);
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  let y = 0.5, a = 0;
+  while (y < 7.38 && leaves.length < 1000) {
+    const r = rAt(y), hs = 0.5 + 0.5 * (r / R0);
+    qa.setFromAxisAngle(YA, Math.PI / 2 - a + (geomRnd() - 0.5) * 0.5);
+    qb.setFromAxisAngle(XA, (geomRnd() - 0.5) * 0.3);
+    leaves.push({ y, a, pos: conePoint(y, a, 0, new THREE.Vector3()), q: qa.clone().multiply(qb),
+      s: hs * (0.88 + geomRnd() * 0.26), jit: geomRnd(), tint: 0.8 + geomRnd() * 0.2, tr: 0, dur: 0.34, used: false });
+    const da = (0.6 * LEAF_W * hs) / Math.max(r, 0.1);
+    a += da; y += 0.56 * LEAF_L * hs * (da / TAU);
+  }
+}
+const leafMat = new THREE.MeshStandardMaterial({ color: 0xd2cec4, roughness: 0.6, metalness: 0, side: THREE.DoubleSide, vertexColors: true, envMapIntensity: 0.55 });
+leafMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aPaint;\nvarying float vPaint;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = aPaint;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vPaint;')
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb * 0.03, diffuseColor.rgb, vPaint);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.9, roughnessFactor, vPaint);')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.95, 0.85) * (4.0 * vPaint * (1.0 - vPaint)) * 0.55;');
+};
+const leafGeo = makeLeafGeo();
+const paintAttr = new THREE.InstancedBufferAttribute(new Float32Array(leaves.length), 1);
+paintAttr.setUsage(THREE.DynamicDrawUsage); leafGeo.setAttribute('aPaint', paintAttr);
+const leafMesh = new THREE.InstancedMesh(leafGeo, leafMat, leaves.length);
+leafMesh.frustumCulled = false; leafMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+{
+  const c = new THREE.Color();
+  leaves.forEach((L, i) => leafMesh.setColorAt(i, c.setRGB(L.tint, L.tint * 0.99, L.tint * 0.96)));
+}
+treeSpin.add(leafMesh);
+
+/* -------------------------------------------------------------------- LEDs */
+const ledMat = new THREE.ShaderMaterial({
+  ...PREMULT,
+  uniforms: { uTime: { value: 0 }, uY: { value: 99 }, uScale: { value: 400 }, uBoost: { value: 0 }, uOpacity: { value: 1 } },
+  vertexShader: `attribute float aIdx; attribute float aRnd; attribute float aSize;
+    uniform float uTime; uniform float uY; uniform float uScale; uniform float uBoost;
+    varying float vI;
+    float win(float c, float a, float b){ return smoothstep(a, a + 0.25, c) * (1.0 - smoothstep(b - 0.25, b, c)); }
+    void main(){
+      float on = smoothstep(0.0, 0.35, position.y - uY);
+      float ph = fract(uTime * 1.35 + mod(aIdx, 2.0) * 0.5);
+      float alt = smoothstep(0.0, 0.07, ph) * (1.0 - smoothstep(0.5, 0.57, ph));
+      float c = fract(aIdx * 0.09 - uTime * 0.9);
+      float chase = smoothstep(0.0, 0.08, c) * (1.0 - smoothstep(0.35, 0.55, c));
+      float tick = floor(uTime * 4.0 + aRnd * 9.0);
+      float tw = step(0.42, fract(sin(aRnd * 91.7 + tick * 12.9898) * 43758.5453));
+      float cyc = mod(uTime, 8.4);
+      float w1 = win(cyc, 0.0, 3.0), w2 = win(cyc, 2.8, 5.8), w3 = win(cyc, 5.6, 8.4);
+      float I = (w1 * alt + w2 * chase + w3 * tw) / max(w1 + w2 + w3, 0.001);
+      I = mix(I, 1.0, 1.0 - smoothstep(0.5, 0.9, uTime));
+      I = min(0.1 + 0.9 * I + uBoost, 1.7);
+      vI = I * on;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = on > 0.0 ? aSize * (0.75 + 0.35 * I) * uScale / -mv.z : 0.0;
+      gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uOpacity; varying float vI;
+    void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q); if (d > 1.0 || vI <= 0.0) discard;
+      float core = smoothstep(0.30, 0.05, d);
+      float halo = pow(1.0 - d, 2.4);
+      vec3 c = vec3(1.0, 0.62, 0.22) * halo * 0.75 * vI + vec3(1.0, 0.88, 0.6) * core * (0.25 + 0.75 * vI);
+      float a = clamp(halo * 0.45 * vI + core * (0.35 + 0.65 * vI), 0.0, 1.0) * 0.85;
+      gl_FragColor = vec4(c * uOpacity, a * uOpacity); }`,
+});
+const wireMat = lineMat([0.55, 0.45, 0.28], 0.55);
+{
+  const pos = [], idx = [], rnd = [], size = [];
+  let n = 0;
+  const tipOff = (y) => 0.1 + 0.3 * (0.5 + 0.5 * (rAt(y) / R0));
+  const addLed = (s) => { pos.push(tmpV.x, tmpV.y, tmpV.z); idx.push(n); rnd.push(geomRnd()); size.push(s); n++; };
+  const strand = (pts) => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const line = new THREE.Line(g, wireMat); line.renderOrder = 3; treeSpin.add(line);
+  };
+  const main = []; let acc = 9;
+  const prev = new THREE.Vector3();
+  for (let i = 0; i <= 900; i++) {
+    const y = lerp(0.42, 7.3, i / 900);
+    conePoint(y, helixAngle(y), tipOff(y), tmpV);
+    main.push(tmpV.x, tmpV.y, tmpV.z);
+    if (i > 0) acc += tmpV.distanceTo(prev);
+    if (acc > 0.15) { acc = 0; addLed(0.32); }
+    prev.copy(tmpV);
+  }
+  strand(main);
+  const loose = []; acc = 9;
+  for (let i = 0; i <= 320; i++) {
+    const y = lerp(0.3, 7.0, i / 320), a = 1.0 - TAU * 3.1 * (y / H);
+    conePoint(y, a, tipOff(y) + 0.16 + 0.05 * Math.sin(y * 5.0), tmpV);
+    loose.push(tmpV.x, tmpV.y, tmpV.z);
+    if (i > 0) acc += tmpV.distanceTo(prev);
+    if (acc > 0.24) { acc = 0; addLed(0.3); }
+    prev.copy(tmpV);
+  }
+  strand(loose);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aIdx', new THREE.Float32BufferAttribute(idx, 1));
+  g.setAttribute('aRnd', new THREE.Float32BufferAttribute(rnd, 1));
+  g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1));
+  const leds = new THREE.Points(g, ledMat); leds.frustumCulled = false; leds.renderOrder = 5; treeSpin.add(leds);
+}
+
+/* -------------------------------------------------------------------- star */
+const starGroup = new THREE.Group(); treeRoot.add(starGroup);
+const starMat = new THREE.MeshStandardMaterial({ color: 0xffc04a, metalness: 1, roughness: 0.2, emissive: 0xffa21c, emissiveIntensity: 0.6, envMapIntensity: 1.4 });
+{
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 === 0 ? 0.46 : 0.19;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r); else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2, curveSegments: 1 });
+  g.center();
+  starGroup.add(new THREE.Mesh(g, starMat));
+}
+const star = starGroup.children[0];
+const spriteOpts = { blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true };
+const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd48c, ...spriteOpts }));
+const starFlare = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTex(), color: 0xfff1cf, ...spriteOpts }));
+const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe2b0, ...spriteOpts }));
+starGlow.renderOrder = 7; starFlare.renderOrder = 8; flash.renderOrder = 9;
+starGroup.add(starGlow, starFlare); treeRoot.add(flash);
+const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb561, ...spriteOpts, opacity: 0 }));
+aura.position.set(0, 3.3, 0); aura.scale.set(8.5, 11.5, 1); aura.renderOrder = -1; treeRoot.add(aura);
+
+const shock = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 72).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xffdca0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
+shock.position.y = 0.03; shock.renderOrder = 6; treeRoot.add(shock);
+
+const scanRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 96),
+  new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+scanRing.rotation.x = Math.PI / 2; scanRing.renderOrder = 6; treeRoot.add(scanRing);
+
+/* --------------------------------------------- sparks and absorb particles */
+const FXN = 280;
+const fxGeo = new THREE.BufferGeometry();
+const fxPos = new Float32Array(FXN * 3), fxSize = new Float32Array(FXN), fxAlpha = new Float32Array(FXN);
+fxGeo.setAttribute('position', new THREE.BufferAttribute(fxPos, 3).setUsage(THREE.DynamicDrawUsage));
+fxGeo.setAttribute('aSize', new THREE.BufferAttribute(fxSize, 1).setUsage(THREE.DynamicDrawUsage));
+fxGeo.setAttribute('aAlpha', new THREE.BufferAttribute(fxAlpha, 1).setUsage(THREE.DynamicDrawUsage));
+const fxMat = new THREE.ShaderMaterial({
+  ...PREMULT,
+  uniforms: { uScale: { value: 400 } },
+  vertexShader: `attribute float aSize; attribute float aAlpha; uniform float uScale; varying float vA;
+    void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying float vA;
+    void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q); if (d > 1.0 || vA <= 0.0) discard;
+      float core = smoothstep(0.35, 0.0, d), halo = pow(1.0 - d, 2.2);
+      vec3 c = vec3(1.0, 0.74, 0.36) * halo + vec3(1.0, 0.96, 0.86) * core;
+      float a = clamp(halo * 0.5 + core, 0.0, 1.0) * 0.7;
+      gl_FragColor = vec4(c * vA, a * vA); }`,
+});
+const fxPoints = new THREE.Points(fxGeo, fxMat); fxPoints.frustumCulled = false; fxPoints.renderOrder = 6;
+treeRoot.add(fxPoints);
+
+/* -------------------------------------------------------------------- plan */
+const OMEGA = 0.45;
+const Y_TOP = 7.9, Y_BOT = -0.4, SWEEP = 1.7, XFORM = 0.75, GN = 40;
+const view = { halfW: 9, dist: 21 };
+let plan = null;
+const sweepY = (t) => Y_TOP - ((t - plan.T1) / SWEEP) * (Y_TOP - Y_BOT);
+const tHit = (y) => plan.T1 + (SWEEP * (Y_TOP - y)) / (Y_TOP - Y_BOT);
+const PAINT = 1.1, LIGHT = 0.8;
+const paintY = (t) => Y_TOP - ((t - plan.Tp) / PAINT) * (Y_TOP - Y_BOT);
+const lightY = (t) => Y_TOP - ((t - plan.Tl) / LIGHT) * (Y_TOP - Y_BOT);
+
+const MID = new THREE.Vector3(Math.sin(SEGA / 2), 0, Math.cos(SEGA / 2));
+const CHORD = new THREE.Vector3(Math.cos(SEGA / 2), 0, -Math.sin(SEGA / 2));
+const segLocalInv = new THREE.Matrix4().makeBasis(CHORD, new THREE.Vector3(0, 1, 0), MID).transpose();
+
+function buildPlan() {
+  const rnd = rng(7);
+  const Xs = view.halfW + 1.2 - treeRoot.position.x;
+  const yb = 0.5, yt = 6.8, M = 600, cum = [0], ys = [yb];
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  conePoint(yb, helixAngle(yb), 0.16, a);
+  for (let m = 1; m <= M; m++) {
+    const y = lerp(yb, yt, m / M); conePoint(y, helixAngle(y), 0.16, b);
+    cum.push(cum[m - 1] + a.distanceTo(b)); ys.push(y); a.copy(b);
+  }
+  const slotY = []; let m = 0;
+  for (let j = 0; j < N; j++) {
+    const want = (cum[M] * j) / (N - 1);
+    while (m < M && cum[m + 1] < want) m++;
+    slotY.push(ys[Math.min(m, M)]);
+  }
+
+  const tyres = [], fx = [], ARRIVE = 0.82;
+  let formed = 0;
+  const d = new THREE.Vector3(), n = new THREE.Vector3();
+  const leafFix = new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(LEAF_D0, new THREE.Vector3(1, 0, 0), LEAF_N0).multiply(segLocalInv));
+  for (const L of leaves) L.used = false;
+  for (let i = 0; i < N; i++) {
+    const j = N - 1 - i, f = j / (N - 1);
+    const y = slotY[j], sc = lerp(1.0, 0.5, Math.pow(f, 1.6));
+    const rSlot = rAt(y) + 0.16 * sc, A = helixAngle(y);
+    const s = (2 * Math.log(i + 1)) / Math.log(N);
+    const z = lerp(-1.3, 2.7, rnd()), v = 9.5 + rnd() * 3;
+    let rhoC = 3.5 + rnd();
+    const xc = Math.min(Math.sqrt(Math.max(rhoC * rhoC - z * z, 0.25)), Xs);
+    rhoC = Math.hypot(xc, z);
+    const c = s + (Xs - xc) / v, alphaC = Math.atan2(z, xc);
+    const D = 1.3 + 1.4 * f + rnd() * 0.15;
+    const want = (9.0 * D) / (rSlot + (rhoC - rSlot) * 0.33);
+    const raw = A + OMEGA * (c + D) - alphaC, base = mod(raw, TAU);
+    let k = Math.max(0, Math.round((want - base) / TAU)); if (base + TAU * k < 1.2) k++;
+    const off = base + TAU * k - raw;
+    const G = new Float32Array(GN); let acc = 0, prevI = 0;
+    for (let q = 1; q < GN; q++) {
+      const e = q / (GN - 1), rho = rSlot + (rhoC - rSlot) * (1 - e) * (1 - e);
+      const cur = smooth(0, 0.22, e) / rho; acc += (cur + prevI) * 0.5; prevI = cur; G[q] = acc;
+    }
+    for (let q = 0; q < GN; q++) G[q] /= acc;
+    const t0 = 0;
+    const segs = [];
+    for (let kk = 0; kk < SEG; kk++) {
+      let best = null, bd = 1e9;
+      for (const L of leaves) {
+        if (L.used) continue;
+        const dy = L.y - (y - 0.1 + (kk - 2.5) * 0.12);
+        if (dy > 0.9 || dy < -0.9) continue;
+        const da = mod(L.a - (A + (kk - 2.5) * 0.3) + Math.PI, TAU) - Math.PI;
+        const dist = dy * dy + Math.pow(da * rAt(L.y), 2);
+        if (dist < bd) { bd = dist; best = L; }
+      }
+      if (!best) best = leaves[Math.floor(rnd() * leaves.length)];
+      best.used = true;
+      const P = best.pos.clone()
+        .add(d.copy(LEAF_D0).applyQuaternion(best.q).multiplyScalar(0.25 * best.s))
+        .add(n.copy(LEAF_N0).applyQuaternion(best.q).multiplyScalar(-0.26 * best.s));
+      segs.push({ P, Q: best.q.clone().multiply(leafFix), S: new THREE.Vector3(1.1, 1.3, 1.1).multiplyScalar(best.s), leaf: best });
+    }
+    tyres.push({ s, z, v, c, D, rhoC, alphaC, rSlot, A, y, sc, off, G, t0, segs, spin: 0 });
+    formed = Math.max(formed, c + ARRIVE * D - (SWEEP * (Y_TOP - (y + 0.35))) / (Y_TOP - Y_BOT));
+  }
+
+  const T1 = formed;
+  const Tp = T1 + SWEEP + 1.05;
+  const Tl = Tp + PAINT + 0.25;
+  const Tstar = Tl + LIGHT + 0.3;
+  const Tend0 = Tstar + 0.9 + CFG.hold;
+  const Tfall = Tend0 + 0.3, Timpact = Tfall + 0.5, Tdone = Timpact + 1.0;
+  plan = { Xs, tyres, fx, T1, Tp, Tl, Tstar, Tend0, Tfall, Timpact, Tdone };
+
+  for (const L of leaves) { L.tr = tHit(L.y) + 0.36 + L.jit * 0.16; L.dur = 0.36; }
+  for (const T of tyres) {
+    T.t0 = tHit(T.y + 0.35);
+    T.segs.forEach((S, k) => { S.leaf.tr = T.t0 + (0.78 + k * 0.035) * XFORM; S.leaf.dur = 0.3; });
+    for (let q = 0; q < 3; q++) {
+      const t0 = T.t0 + 0.05 + q * 0.09, ang = T.A + OMEGA * t0;
+      const cs = Math.cos(ang), sn = Math.sin(ang), out = 1.5 + rnd() * 2.5, tan = (rnd() - 0.5) * 4;
+      fx.push({ type: 0, t0, life: 0.45 + rnd() * 0.3, g: -6, size: 0.16 + rnd() * 0.14,
+        p0: new THREE.Vector3(T.rSlot * cs, T.y, T.rSlot * sn),
+        v: new THREE.Vector3(cs * out - sn * tan, 0.8 + rnd() * 2.2, sn * out + cs * tan) });
+    }
+  }
+  for (let q = 0; q < 96; q++) {
+    const y = 0.3 + rnd() * 6.9, ang = rnd() * TAU;
+    fx.push({ type: 1, t0: Tfall + rnd() * 0.38, life: 0.3 + rnd() * 0.22, size: 0.2 + rnd() * 0.22,
+      p0: conePoint(y, ang, 0.1, new THREE.Vector3()), swirl: (rnd() - 0.5) * 3 });
+  }
+  for (let q = 0; q < 22; q++) {
+    const dir = new THREE.Vector3(rnd() - 0.5, rnd() - 0.3, rnd() - 0.5).normalize().multiplyScalar(2.5 + rnd() * 4.5);
+    fx.push({ type: 0, t0: Timpact + 0.4, life: 0.35 + rnd() * 0.25, g: -2, size: 0.18 + rnd() * 0.16,
+      p0: new THREE.Vector3(0, STAR_LAND, 0), v: dir });
+  }
+}
+
+/* ------------------------------------------------------------------ update */
+const UP = new THREE.Vector3(0, 1, 0), XAXIS = new THREE.Vector3(1, 0, 0), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+const _p = new THREE.Vector3(), _p2 = new THREE.Vector3(), _f = new THREE.Vector3(), _a = new THREE.Vector3();
+const _x = new THREE.Vector3(), _z = new THREE.Vector3(), _v = new THREE.Vector3();
+const p1 = new THREE.Vector3(), s1 = new THREE.Vector3(), q1 = new THREE.Quaternion();
+const p2 = new THREE.Vector3(), q2 = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), qI = new THREE.Quaternion();
+const mT = new THREE.Matrix4(), mL = new THREE.Matrix4(), mA = new THREE.Matrix4(), mS = new THREE.Matrix4();
+const PIV = MID.clone().multiplyScalar(0.235);
+const mPivA = new THREE.Matrix4().makeTranslation(PIV.x, 0, PIV.z), mPivB = new THREE.Matrix4().makeTranslation(-PIV.x, 0, -PIV.z);
+const HFD = 1 / 120;
+const starPos = new THREE.Vector3();
+
+function tyrePos(T, t, out) {
+  if (t < T.c) { out.set(plan.Xs - T.v * (t - T.s), RT * ROLL_S, T.z); return 0; }
+  const x = sat((t - T.c) / T.D), e = 1 - (1 - x) * (1 - x);
+  const rho = T.rSlot + (T.rhoC - T.rSlot) * (1 - e) * (1 - e);
+  const gi = e * (GN - 1), i0 = Math.min(GN - 2, gi | 0);
+  const G = T.G[i0] + (T.G[i0 + 1] - T.G[i0]) * (gi - i0);
+  const ang = T.alphaC + (T.A + OMEGA * t - T.alphaC + T.off) * G;
+  out.set(rho * Math.cos(ang), lerp(RT * ROLL_S, T.y, Math.pow(e, 1.6)), rho * Math.sin(ang));
+  return e;
+}
+
+function update(t, dt) {
+  const P = plan;
+  let sxz = 1, syy = 1, twist = 0, starY = APEX_Y, starS = 0, shake = 0;
+  const xPop = (t - P.Tstar) / 0.85;
+  if (t >= P.Tstar) {
+    if (t < P.Tend0) {
+      starS = E.outElastic(sat(xPop));
+      starY = APEX_Y - 0.25 * (1 - E.outBack(sat(xPop * 1.4)));
+    } else if (t < P.Tfall) {
+      const x = (t - P.Tend0) / (P.Tfall - P.Tend0);
+      starY = APEX_Y + 0.35 * E.outCubic(x); starS = 1 + 0.18 * x;
+    } else if (t < P.Timpact) {
+      const k = (t - P.Tfall) / (P.Timpact - P.Tfall);
+      starY = lerp(APEX_Y + 0.35, STAR_LAND, k * k); starS = 1.18;
+      syy = Math.max(0.02, (starY - 0.42) / H); sxz = 1 - 0.3 * k * k; twist = 3.5 * k * k;
+    } else {
+      const x = t - P.Timpact;
+      starY = STAR_LAND;
+      starS = x < 0.16 ? lerp(1.18, 1.75, E.outCubic(x / 0.16)) : 1.75 * Math.max(0, 1 - E.inBack(sat((x - 0.16) / 0.3)));
+      syy = 0.02; sxz = 0.7 * (1 - E.inCubic(sat(x / 0.26))); twist = 3.5 + x * 14;
+      shake = 0.12 * Math.exp(-x * 9) * Math.sin(x * 70);
+    }
+  }
+  const psi = OMEGA * t + twist;
+  treeSpin.rotation.y = -psi;
+  treeSpin.visible = sxz > 0.003;
+  treeSpin.scale.set(Math.max(sxz, 1e-4), syy, Math.max(sxz, 1e-4));
+  qSpin.setFromAxisAngle(UP, -psi);
+  camera.position.set(camBase.x + shake, camBase.y + shake * 0.6, camBase.z);
+
+  for (let i = 0; i < N; i++) {
+    const T = P.tyres[i], b = i * SEG, lam = (t - T.t0) / XFORM;
+    if (t < T.s || lam >= 1.3) {
+      for (let k = 0; k < SEG; k++) segMesh.setMatrixAt(b + k, ZERO);
+      tyreShadows.setMatrixAt(i, ZERO);
+      continue;
+    }
+    const e = tyrePos(T, t, _p); tyrePos(T, t + HFD, _p2);
+    _f.subVectors(_p2, _p); const sp = _f.length() / HFD;
+    if (sp > 1e-4) _f.normalize(); else _f.set(-1, 0, 0);
+    const sc = lerp(ROLL_S, T.sc, smooth(0, 0.85, e));
+    T.spin += (sp * dt) / (RT * sc);
+    _a.crossVectors(UP, _f); if (_a.lengthSq() < 1e-8) _a.set(0, 0, 1);
+    _a.normalize(); _a.y += TAN_B * e * e; _a.normalize();
+    _x.copy(_f).addScaledVector(_a, -_f.dot(_a)).normalize();
+    _z.crossVectors(_x, _a);
+    mT.makeBasis(_x, _a, _z).scale(_v.set(sc, sc, sc)).setPosition(_p);
+
+    for (let k = 0; k < SEG; k++) {
+      const l = lam - k * 0.035;
+      mL.makeRotationY(T.spin + k * SEGA);
+      let morph = 0, g = 0, van = 1;
+      if (l > 0) {
+        const dOut = 0.2 * E.outBack(sat(l / 0.22));
+        const flip = Math.PI * E.inOutCubic(sat((l - 0.15) / 0.33)) * (k % 2 ? 1 : -1);
+        mL.multiply(mA.makeTranslation(MID.x * dOut, 0, MID.z * dOut));
+        mL.multiply(mPivA).multiply(mA.makeRotationAxis(MID, flip)).multiply(mPivB);
+        morph = 0.4 * Math.sin(Math.PI * sat((l - 0.05) / 0.6));
+        g = E.inOutCubic(sat((l - 0.42) / 0.5));
+        van = 1 - smooth(0.86, 1.0, l);
+      }
+      mS.multiplyMatrices(mT, mL);
+      if (g > 0) {
+        const S = T.segs[k];
+        mS.decompose(p1, q1, s1);
+        p2.copy(S.P).applyQuaternion(qSpin); q2.copy(qSpin).multiply(S.Q);
+        p1.lerp(p2, g); q1.slerp(q2, g); s1.lerp(S.S, g).multiplyScalar(van);
+        const bulge = Math.sin(Math.PI * g) * 0.3, rr = Math.hypot(p1.x, p1.z) || 1;
+        p1.x += (p1.x / rr) * bulge; p1.z += (p1.z / rr) * bulge;
+        mS.compose(p1, q1, s1);
+      }
+      segMesh.setMatrixAt(b + k, van > 0.001 ? mS : ZERO);
+      morphAttr.array[b + k] = morph;
+    }
+    const sh = 0.95 * sc * (1 - smooth(0, 1.6, _p.y - RT * ROLL_S)) * (lam > 0 ? 0 : 1);
+    if (sh > 0.01) { mS.makeScale(sh, 1, sh * 0.8).setPosition(_p.x, 0.012, _p.z); tyreShadows.setMatrixAt(i, mS); }
+    else tyreShadows.setMatrixAt(i, ZERO);
+  }
+  segMesh.instanceMatrix.needsUpdate = true;
+  tyreShadows.instanceMatrix.needsUpdate = true; morphAttr.needsUpdate = true;
+
+  for (const R of ringArcs) {
+    const x = sat((t - (tHit(R.y) + 0.38 + R.k * 0.04)) / 0.38), g = E.outBack(x);
+    R.pivot.visible = x > 0;
+    R.pivot.rotation.y = (1 - g) * -1.7;
+    R.pivot.position.y = R.y + (1 - g) * 0.5;
+    R.pivot.scale.setScalar(Math.max(g, 1e-3));
+  }
+  const capX = sat((t - (tHit(7.55) + 0.25)) / 0.3), capG = E.outBack(capX);
+  cap.visible = capX > 0; cap.scale.setScalar(Math.max(capG, 1e-3));
+  bodyClip.constant = -sweepY(t - 0.3);
+  for (let i = 0; i < leaves.length; i++) {
+    const L = leaves[i], x = (t - L.tr) / L.dur;
+    if (x <= 0) { leafMesh.setMatrixAt(i, ZERO); continue; }
+    const xs = sat(x), s = L.s * Math.min(1, xs * 3.5);
+    qI.setFromAxisAngle(XAXIS, -2.2 * (1 - E.outBack(xs)));
+    q2.copy(L.q).multiply(qI);
+    leafMesh.setMatrixAt(i, mS.compose(L.pos, q2, _v.set(s, s, s)));
+    paintAttr.array[i] = sat((t - (P.Tp + (PAINT * (Y_TOP - L.y)) / (Y_TOP - Y_BOT) + L.jit * 0.12)) / 0.3);
+  }
+  leafMesh.instanceMatrix.needsUpdate = true; paintAttr.needsUpdate = true;
+  bodyPaint.value = paintY(t - 0.05);
+  aura.material.opacity = 0.11 * smooth(P.Tl, P.Tl + LIGHT + 0.3, t) * (t >= P.Tfall ? 1 - sat((t - P.Tfall) / (P.Timpact - P.Tfall)) : 1);
+  aura.visible = aura.material.opacity > 0.002;
+
+  wireMat.uniforms.uY.value = lightY(t + 0.1);
+  ledMat.uniforms.uY.value = lightY(t);
+  ledMat.uniforms.uTime.value = Math.max(0, t - P.Tl);
+  const afterImpact = t - P.Timpact;
+  ledMat.uniforms.uBoost.value = t >= P.Tend0 ? 0.7 * sat((t - P.Tend0) / 0.3) : 0;
+  ledMat.uniforms.uOpacity.value = afterImpact > 0 ? 1 - sat(afterImpact / 0.24) : 1;
+
+  const sw = sweepY(t), pw = paintY(t), building = t > P.T1 && sw > Y_BOT, painting = t > P.Tp && pw > Y_BOT;
+  scanRing.visible = building || painting;
+  if (scanRing.visible) {
+    const ry = building ? sw : pw, r0 = building ? P.T1 : P.Tp;
+    scanRing.position.y = ry; scanRing.scale.setScalar(rAt(ry) + (building ? 0.45 : 0.6));
+    scanRing.material.opacity = 0.9 * smooth(r0, r0 + 0.15, t) * (1 - smooth(0.4, Y_BOT, ry));
+  }
+  treeShadow.material.opacity = 0.42 * smooth(1.2, P.T1, t) * sat(sxz) * (afterImpact > 0 ? 1 - sat(afterImpact / 0.25) : 1);
+
+  starPos.set(0, starY, 0);
+  starGroup.visible = starS > 0.001;
+  if (starGroup.visible) {
+    starGroup.position.copy(starPos);
+    const live = t - P.Tstar, spinIn = 1 - E.outCubic(sat(xPop));
+    let ry = spinIn * Math.PI * 3 + Math.sin(live * 1.2) * 0.55 * sat(xPop);
+    if (t >= P.Tfall) ry += Math.pow(sat((t - P.Tfall) / (P.Timpact - P.Tfall)), 2) * Math.PI * 4 + Math.max(0, afterImpact) * 16;
+    star.rotation.set(spinIn * Math.PI * 2, ry, 0);
+    star.scale.setScalar(starS);
+    const blink = t < P.Tend0 ? smooth(0.2, 0.8, 0.5 + 0.5 * Math.sin(TAU * 1.7 * live)) : 1;
+    starMat.emissiveIntensity = 0.3 + 1.2 * blink;
+    const vis = sat(xPop * 2) * Math.min(1, starS);
+    starGlow.material.opacity = (0.3 + 0.6 * blink) * vis;
+    starGlow.scale.setScalar((2.0 + 0.7 * blink) * Math.max(starS, 0.3));
+    starFlare.material.opacity = (0.15 + 0.75 * blink) * vis;
+    starFlare.material.rotation = live * 0.35;
+    starFlare.scale.setScalar((2.2 + 1.0 * blink) * Math.max(starS, 0.3));
+  }
+  flash.visible = afterImpact > 0 && afterImpact < 0.5;
+  if (flash.visible) {
+    flash.position.copy(starPos);
+    flash.scale.setScalar(lerp(1.5, 11, E.outCubic(afterImpact / 0.5)));
+    flash.material.opacity = Math.pow(1 - afterImpact / 0.5, 2);
+  }
+  shock.visible = afterImpact > 0 && afterImpact < 0.65;
+  if (shock.visible) {
+    shock.scale.setScalar(lerp(0.3, 7.5, E.outCubic(afterImpact / 0.65)));
+    shock.material.opacity = 0.85 * Math.pow(1 - afterImpact / 0.65, 1.5);
+  }
+
+  for (let i = 0; i < FXN; i++) {
+    const F = P.fx[i]; let al = 0;
+    if (F) {
+      const u = (t - F.t0) / F.life;
+      if (u > 0 && u < 1) {
+        const tau = t - F.t0;
+        if (F.type === 0) {
+          _p.copy(F.p0).addScaledVector(F.v, tau); _p.y += 0.5 * F.g * tau * tau;
+          al = (1 - u) * (1 - u);
+        } else {
+          const k = E.inCubic(u), ca = Math.cos(F.swirl * k), sa = Math.sin(F.swirl * k);
+          _p.set(F.p0.x * ca - F.p0.z * sa, F.p0.y, F.p0.x * sa + F.p0.z * ca).lerp(starPos, k);
+          al = Math.sin(Math.PI * Math.min(1, u * 1.15));
+        }
+        fxPos[i * 3] = _p.x; fxPos[i * 3 + 1] = _p.y; fxPos[i * 3 + 2] = _p.z;
+        fxSize[i] = F.size;
+      }
+    }
+    fxAlpha[i] = al;
+  }
+  fxGeo.attributes.position.needsUpdate = true; fxGeo.attributes.aSize.needsUpdate = true; fxGeo.attributes.aAlpha.needsUpdate = true;
+}
+
+/* ------------------------------------------------------------ size and fit */
+function resize() {
+  const w = canvas.clientWidth || window.innerWidth || 1, h = canvas.clientHeight || window.innerHeight || 1;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  let dist = 21;
+  if (dist * tanH * camera.aspect < 3.0) dist = 3.0 / (tanH * camera.aspect);
+  camBase.set(0, 5.0, dist);
+  camera.position.copy(camBase); camera.lookAt(0, 4.25, 0); camera.updateProjectionMatrix();
+  view.halfW = dist * tanH * camera.aspect; view.dist = dist;
+  const side = CFG.position === 'center' ? 0 : CFG.position === 'right' ? 1 : -1;
+  treeRoot.position.x = side * sat((camera.aspect - 1.05) / 0.45) * view.halfW * 0.46;
+  const px = renderer.domElement.height / (2 * tanH);
+  ledMat.uniforms.uScale.value = px; fxMat.uniforms.uScale.value = px;
+  if (state !== 'playing' && plan) { renderer.render(scene, camera); }
+}
+
+/* ---------------------------------------------------------------- playback */
+let state = 'idle', tNow = 0, last = 0;
+function reset() { buildPlan(); tNow = 0; update(0, 0); }
+function frame(now) {
+  if (state !== 'playing') return;
+  const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+  tNow += dt;
+  if (tNow >= plan.Tdone) {
+    state = 'done';
+    renderer.clear();
+    if (CFG.loop) setTimeout(() => { if (state === 'done') play(); }, 600);
+    return;
+  }
+  update(tNow, dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+function play() {
+  resize(); reset(); state = 'playing'; last = performance.now();
+  requestAnimationFrame(frame);
+}
+function seek(t) {
+  state = 'frozen'; resize(); reset();
+  for (let s = 1 / 60; s <= t; s += 1 / 60) update(s, 1 / 60);
+  tNow = t; renderer.render(scene, camera);
+}
+
+new ResizeObserver(resize).observe(canvas);
+resize();
+buildPlan(); update(0, 0); renderer.render(scene, camera);
+
+if (CFG.freeze !== null) {
+  seek(CFG.freeze);
+} else if (CFG.autoplay) {
+  play();
+} else {
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const half = en.rootBounds ? en.intersectionRect.height >= en.rootBounds.height * 0.45 : false;
+      if (en.isIntersecting && (en.intersectionRatio >= 0.3 || half)) { if (state === 'idle') play(); }
+      else if (!en.isIntersecting && state === 'done' && CFG.replay) state = 'idle';
+    }
+  }, { threshold: [0, 0.15, 0.3, 0.5, 0.75] });
+  io.observe(canvas);
+}
+window.addEventListener('message', (ev) => { if (ev.data === 'tyre-tree:play') play(); });
+if (standalone) canvas.addEventListener('click', () => { if (state !== 'frozen') play(); });
+window.TyreTree = { play, seek, get plan() { return plan; }, get time() { return tNow; } };
+</script>
+</body>
+</html>

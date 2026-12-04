@@ -4,10 +4,11 @@ import '../../../data/services/external_link.dart';
 import '../../../data/services/poster_download.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
-import 'tyre_tree_graphic.dart';
+import 'tyre_tree_embed.dart';
 
 const String _kInstagramUrl = 'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0bjFjZDFjMzU5';
-const String _kMapsUrl = 'https://maps.app.goo.gl/reSKHqQzi417upja8';
+const String _kKarukuttyMapUrl = 'https://share.google/MsbTLtyLMzJe9SIcY';
+const String _kSndpMapUrl = 'https://share.google/JzwfByxOGV4fytI8n';
 
 class EventTopBar extends StatelessWidget {
   final VoidCallback onRsvpPressed;
@@ -137,12 +138,18 @@ class EventHeroSection extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.background,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.footerDark, AppColors.primary, AppColors.primaryLight],
+        ),
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: isMobile ? 44 : 68),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: isMobile ? 36 : 52),
             child: isMobile
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,15 +160,15 @@ class EventHeroSection extends StatelessWidget {
                         onExplorePressed: onExplorePressed,
                         onJourneyPressed: onJourneyPressed,
                       ),
-                      const SizedBox(height: 44),
-                      const Center(child: TyreTreeGraphic(width: 210, height: 245)),
+                      const SizedBox(height: 24),
+                      const TyreTreeEmbed(height: 460, position: 'center'),
                     ],
                   )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        flex: 6,
+                        flex: 5,
                         child: _HeroCopy(
                           isMobile: false,
                           onReservePressed: onReservePressed,
@@ -169,8 +176,11 @@ class EventHeroSection extends StatelessWidget {
                           onJourneyPressed: onJourneyPressed,
                         ),
                       ),
-                      const SizedBox(width: 48),
-                      const Expanded(flex: 4, child: Center(child: TyreTreeGraphic(width: 250, height: 290))),
+                      const SizedBox(width: 24),
+                      const Expanded(
+                        flex: 6,
+                        child: TyreTreeEmbed(height: 540, position: 'center'),
+                      ),
                     ],
                   ),
           ),
@@ -210,7 +220,7 @@ class _HeroCopy extends StatelessWidget {
             'TYRE REBORN',
             style: TextStyle(
               fontFamily: 'Georgia',
-              color: AppColors.text,
+              color: AppColors.surface,
               fontSize: isMobile ? 38 : 52,
               fontWeight: FontWeight.w400,
               height: 1.1,
@@ -220,16 +230,16 @@ class _HeroCopy extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             '25-Foot Recycled Automobile Tyre Christmas Tree',
-            style: TextStyle(fontFamily: 'Georgia', color: AppColors.primary, fontSize: isMobile ? 19 : 22, fontWeight: FontWeight.w400, height: 1.3),
+            style: TextStyle(fontFamily: 'Georgia', color: AppColors.accent, fontSize: isMobile ? 19 : 22, fontWeight: FontWeight.w400, height: 1.3),
           ),
           const SizedBox(height: 18),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: const Text(
+            child: Text(
               'An environmental awareness initiative by JES Tyre Care and MAYINARC — '
               'celebrating 14 years in Angamaly by turning discarded tyres into public art '
               'and giving materials a third life through responsible recycling.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.65),
+              style: TextStyle(color: AppColors.surface.withValues(alpha: 0.82), fontSize: 15, height: 1.65),
             ),
           ),
           const SizedBox(height: 30),
@@ -237,16 +247,76 @@ class _HeroCopy extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: [
-              // _PrimaryActionButton(
-              //   label: 'Participate in Give-Away',
-              //   onTap: onReservePressed,
-              //   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              // ),
-              _SecondaryActionButton(label: 'Explore the Project', onTap: onExplorePressed),
-              _SecondaryActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+              _HeroDarkActionButton(label: 'Explore the Project', onTap: onExplorePressed, filled: true),
+              _HeroDarkActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+              _HeroDarkActionButton(label: 'Replay 3D Tree', onTap: replayTyreTreeAnimation, icon: Icons.replay),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeroDarkActionButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+  final IconData? icon;
+
+  const _HeroDarkActionButton({
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+    this.icon,
+  });
+
+  @override
+  State<_HeroDarkActionButton> createState() => _HeroDarkActionButtonState();
+}
+
+class _HeroDarkActionButtonState extends State<_HeroDarkActionButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          decoration: BoxDecoration(
+            color: widget.filled
+                ? (_hovered ? AppColors.accent.withValues(alpha: 0.9) : AppColors.accent)
+                : (_hovered ? AppColors.surface.withValues(alpha: 0.12) : Colors.transparent),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(
+              color: widget.filled ? AppColors.accent : AppColors.surface.withValues(alpha: 0.4),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[
+                Icon(widget.icon, size: 15, color: AppColors.surface),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -259,7 +329,7 @@ class EventStatsStrip extends StatelessWidget {
     {'label': 'HEIGHT', 'value': '25 ft'},
     {'label': 'MILESTONE', 'value': '14 Years'},
     {'label': 'WINNERS', 'value': 'Dec 31'},
-    {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly'},
+    {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly & Karayamparambu'},
   ];
 
   @override
@@ -649,7 +719,8 @@ class EventGiveawaySection extends StatelessWidget {
                   children: [
                     _SecondaryActionButton(label: 'Download Poster', onTap: () => triggerPosterDownload()),
                     _SecondaryActionButton(label: 'Follow @jes.tyrecare on Instagram', onTap: () => openExternalUrl(_kInstagramUrl)),
-                    _SecondaryActionButton(label: 'Directions to Angamaly Outlet', onTap: () => openExternalUrl(_kMapsUrl)),
+                    _SecondaryActionButton(label: 'Karukutty Branch Map', onTap: () => openExternalUrl(_kKarukuttyMapUrl)),
+                    _SecondaryActionButton(label: 'SNDP Junction Branch Map', onTap: () => openExternalUrl(_kSndpMapUrl)),
                   ],
                 ),
               ],
@@ -1208,7 +1279,7 @@ class EventFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 640;
+    final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Container(
       width: double.infinity,
@@ -1217,22 +1288,65 @@ class EventFooter extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 28),
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 34),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'JES Tyre Care  ·  Karukutty, TB Junction, SNDP Junction, Angamaly',
-                  style: TextStyle(color: AppColors.surface.withValues(alpha: 0.72), fontSize: 12, letterSpacing: 0.3),
+                const Text(
+                  'JES TYRE CARE  ·  OUR BRANCHES',
+                  style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                 ),
+                const SizedBox(height: 16),
+                isMobile
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _BranchTile(
+                            name: 'Karukutty Branch',
+                            address: 'Near Karayamparambu Signal, Karayamparambu, Karukutty, Kerala 683576',
+                            onMapTap: () => openExternalUrl(_kKarukuttyMapUrl),
+                          ),
+                          const SizedBox(height: 16),
+                          _BranchTile(
+                            name: 'Angamaly (SNDP Junction) Branch',
+                            address: 'SNDP Junction, Opposite SNDP Prayer Hall, Angamaly, Kerala 683572',
+                            onMapTap: () => openExternalUrl(_kSndpMapUrl),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _BranchTile(
+                              name: 'Karukutty Branch',
+                              address: 'Near Karayamparambu Signal, Karayamparambu, Karukutty, Kerala 683576',
+                              onMapTap: () => openExternalUrl(_kKarukuttyMapUrl),
+                            ),
+                          ),
+                          const SizedBox(width: 32),
+                          Expanded(
+                            child: _BranchTile(
+                              name: 'Angamaly (SNDP Junction) Branch',
+                              address: 'SNDP Junction, Opposite SNDP Prayer Hall, Angamaly, Kerala 683572',
+                              onMapTap: () => openExternalUrl(_kSndpMapUrl),
+                            ),
+                          ),
+                        ],
+                      ),
+                const SizedBox(height: 22),
+                Divider(color: AppColors.surface.withValues(alpha: 0.12), height: 1),
+                const SizedBox(height: 18),
                 Wrap(
-                  spacing: 18,
-                  runSpacing: 8,
+                  spacing: 16,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
-                    _FooterLink(icon: Icons.location_on_outlined, label: 'Google Maps', onTap: () => openExternalUrl(_kMapsUrl)),
+                    Text(
+                      'JES Tyre Care × MAYINARC  ·  TYRE REBORN',
+                      style: TextStyle(color: AppColors.surface.withValues(alpha: 0.65), fontSize: 12),
+                    ),
                     _FooterLink(icon: Icons.camera_alt_outlined, label: '@jes.tyrecare', onTap: () => openExternalUrl(_kInstagramUrl)),
                   ],
                 ),
@@ -1241,6 +1355,34 @@ class EventFooter extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BranchTile extends StatelessWidget {
+  final String name;
+  final String address;
+  final VoidCallback onMapTap;
+
+  const _BranchTile({required this.name, required this.address, required this.onMapTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          name,
+          style: const TextStyle(fontFamily: 'Georgia', color: AppColors.surface, fontSize: 16, fontWeight: FontWeight.w400),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          address,
+          style: TextStyle(color: AppColors.surface.withValues(alpha: 0.72), fontSize: 13, height: 1.5),
+        ),
+        const SizedBox(height: 8),
+        _FooterLink(icon: Icons.location_on_outlined, label: 'Open in Google Maps', onTap: onMapTap),
+      ],
     );
   }
 }
