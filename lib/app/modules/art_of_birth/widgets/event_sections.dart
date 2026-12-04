@@ -177,10 +177,7 @@ class EventHeroSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 24),
-                      const Expanded(
-                        flex: 6,
-                        child: TyreTreeEmbed(height: 540, position: 'center'),
-                      ),
+                      const Expanded(flex: 6, child: TyreTreeEmbed(height: 540, position: 'center')),
                     ],
                   ),
           ),
@@ -264,12 +261,7 @@ class _HeroDarkActionButton extends StatefulWidget {
   final bool filled;
   final IconData? icon;
 
-  const _HeroDarkActionButton({
-    required this.label,
-    required this.onTap,
-    this.filled = false,
-    this.icon,
-  });
+  const _HeroDarkActionButton({required this.label, required this.onTap, this.filled = false, this.icon});
 
   @override
   State<_HeroDarkActionButton> createState() => _HeroDarkActionButtonState();
@@ -294,25 +286,15 @@ class _HeroDarkActionButtonState extends State<_HeroDarkActionButton> {
                 ? (_hovered ? AppColors.accent.withValues(alpha: 0.9) : AppColors.accent)
                 : (_hovered ? AppColors.surface.withValues(alpha: 0.12) : Colors.transparent),
             borderRadius: BorderRadius.circular(3),
-            border: Border.all(
-              color: widget.filled ? AppColors.accent : AppColors.surface.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: widget.filled ? AppColors.accent : AppColors.surface.withValues(alpha: 0.4)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.icon != null) ...[
-                Icon(widget.icon, size: 15, color: AppColors.surface),
-                const SizedBox(width: 6),
-              ],
+              if (widget.icon != null) ...[Icon(widget.icon, size: 15, color: AppColors.surface), const SizedBox(width: 6)],
               Text(
                 widget.label,
-                style: const TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
-                ),
+                style: const TextStyle(color: AppColors.surface, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.4),
               ),
             ],
           ),
@@ -329,7 +311,7 @@ class EventStatsStrip extends StatelessWidget {
     {'label': 'HEIGHT', 'value': '25 ft'},
     {'label': 'MILESTONE', 'value': '14 Years'},
     {'label': 'WINNERS', 'value': 'Dec 31'},
-    {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly & Karayamparambu'},
+    {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly'},
   ];
 
   @override
@@ -504,11 +486,7 @@ class _ProcessPhotoCard extends StatefulWidget {
   final String caption;
   final Alignment thumbnailAlignment;
 
-  const _ProcessPhotoCard({
-    required this.assetPath,
-    required this.caption,
-    this.thumbnailAlignment = Alignment.center,
-  });
+  const _ProcessPhotoCard({required this.assetPath, required this.caption, this.thumbnailAlignment = Alignment.center});
 
   @override
   State<_ProcessPhotoCard> createState() => _ProcessPhotoCardState();
@@ -804,7 +782,11 @@ class EventCreditsSection extends StatelessWidget {
                 ? const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _CreditBlock(eyebrow: 'PRESENTED BY', name: 'JES Tyre Care', tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment'),
+                      _CreditBlock(
+                        eyebrow: 'PRESENTED BY',
+                        name: 'JES Tyre Care',
+                        tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                      ),
                       SizedBox(height: 32),
                       _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
                     ],
@@ -873,11 +855,7 @@ class EventGallerySection extends StatelessWidget {
       'caption': 'Precision cutting — shaping jigs and mounting templates together.',
       'align': Alignment(0.0, -0.05),
     },
-    {
-      'asset': 'assets/images/making_3.jpg',
-      'caption': 'Steel fabrication — welding the 25-foot conical framework.',
-      'align': Alignment(0.0, 0.05),
-    },
+    {'asset': 'assets/images/making_3.jpg', 'caption': 'Steel fabrication — welding the 25-foot conical framework.', 'align': Alignment(0.0, 0.05)},
     {
       'asset': 'assets/images/making_4.jpg',
       'caption': 'Frame alignment — inspecting and reinforcing upper steel tiers.',
@@ -893,11 +871,7 @@ class EventGallerySection extends StatelessWidget {
       'caption': 'Strapping & fastening — assembling tyre-leaf strips by hand.',
       'align': Alignment(0.0, -0.35),
     },
-    {
-      'asset': 'assets/images/making_7.jpg',
-      'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.',
-      'align': Alignment.center,
-    },
+    {'asset': 'assets/images/making_7.jpg', 'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.', 'align': Alignment.center},
     {
       'asset': 'assets/images/making_8.jpg',
       'caption': 'Night-shift mounting — securing tyre leaves onto the steel cone.',
@@ -937,10 +911,7 @@ class EventGallerySection extends StatelessWidget {
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Tap any photo to view full size.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                ),
+                const Text('Tap any photo to view full size.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 24),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -1376,10 +1347,7 @@ class _BranchTile extends StatelessWidget {
           style: const TextStyle(fontFamily: 'Georgia', color: AppColors.surface, fontSize: 16, fontWeight: FontWeight.w400),
         ),
         const SizedBox(height: 6),
-        Text(
-          address,
-          style: TextStyle(color: AppColors.surface.withValues(alpha: 0.72), fontSize: 13, height: 1.5),
-        ),
+        Text(address, style: TextStyle(color: AppColors.surface.withValues(alpha: 0.72), fontSize: 13, height: 1.5)),
         const SizedBox(height: 8),
         _FooterLink(icon: Icons.location_on_outlined, label: 'Open in Google Maps', onTap: onMapTap),
       ],
