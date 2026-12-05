@@ -11,7 +11,7 @@ const String _kInstagramUrl = 'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0b
 const String _kKarukuttyMapUrl = 'https://share.google/MsbTLtyLMzJe9SIcY';
 const String _kSndpMapUrl = 'https://share.google/JzwfByxOGV4fytI8n';
 
-class EventTopBar extends StatelessWidget {
+class EventTopBar extends StatefulWidget {
   final String activeRoute;
   final VoidCallback onRsvpPressed;
   final VoidCallback? onHomePressed;
@@ -31,8 +31,18 @@ class EventTopBar extends StatelessWidget {
     this.onGalleryPressed,
   });
 
+  @override
+  State<EventTopBar> createState() => _EventTopBarState();
+}
+
+class _EventTopBarState extends State<EventTopBar> {
+  bool _mobileMenuOpen = false;
+
   void _navigate(String route) {
-    if (activeRoute == route) return;
+    if (_mobileMenuOpen) {
+      setState(() => _mobileMenuOpen = false);
+    }
+    if (widget.activeRoute == route) return;
     Get.offNamed(route);
   }
 
@@ -48,110 +58,157 @@ class EventTopBar extends StatelessWidget {
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1140),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 14),
-            child: Row(
-              children: [
-                MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: const BoxDecoration(color: AppColors.text, shape: BoxShape.circle),
-                          child: const Center(
-                            child: Text(
-                              'JES',
-                              style: TextStyle(color: AppColors.surface, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1140),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 14),
+                child: Row(
+                  children: [
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: widget.onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: const BoxDecoration(color: AppColors.text, shape: BoxShape.circle),
+                              child: Image.asset('assets/images/image.png', fit: BoxFit.contain),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Text(
+                              isMobile ? 'JES' : 'JES TYRE CARE',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
+                            ),
+                            Text(
+                              ' x ',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.accent,
+                                fontSize: isMobile ? 11 : 12,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                            Text(
+                              'MAYINARC',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Text(
-                          isMobile ? 'JES x MAYINARC' : 'JES TYRE CARE x MAYINARC',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-                const Spacer(),
-                if (showNavLinks) ...[
-                  _TopNavLink(
-                    label: 'Home',
-                    isActive: activeRoute == Routes.ART_OF_BIRTH,
-                    onTap: onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
-                  ),
-                  _TopNavLink(
-                    label: 'Journey',
-                    isActive: activeRoute == Routes.ART_OF_BIRTH_JOURNEY,
-                    onTap: onJourneyPressed ?? () => _navigate(Routes.ART_OF_BIRTH_JOURNEY),
-                  ),
-                  _TopNavLink(
-                    label: 'Gallery',
-                    isActive: activeRoute == Routes.ART_OF_BIRTH_GALLERY,
-                    onTap: onGalleryPressed ?? () => _navigate(Routes.ART_OF_BIRTH_GALLERY),
-                  ),
-                  _TopNavLink(
-                    label: 'Campaign',
-                    isActive: activeRoute == Routes.ART_OF_BIRTH_CAMPAIGN,
-                    onTap: onCampaignPressed ?? () => _navigate(Routes.ART_OF_BIRTH_CAMPAIGN),
-                  ),
-                  _TopNavLink(
-                    label: 'Third Life',
-                    isActive: activeRoute == Routes.ART_OF_BIRTH_THIRD_LIFE,
-                    onTap: onThirdLifePressed ?? () => _navigate(Routes.ART_OF_BIRTH_THIRD_LIFE),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                _PrimaryActionButton(
-                  label: 'Participate',
-                  onTap: onRsvpPressed,
-                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 10),
-                ),
-                if (!showNavLinks) ...[
-                  const SizedBox(width: 8),
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.menu, color: AppColors.primary, size: 24),
-                    color: AppColors.surface,
-                    tooltip: 'Menu',
-                    onSelected: _navigate,
-                    itemBuilder: (_) => [
-                      _mobileMenuItem(Routes.ART_OF_BIRTH, 'Home'),
-                      _mobileMenuItem(Routes.ART_OF_BIRTH_JOURNEY, 'Journey'),
-                      _mobileMenuItem(Routes.ART_OF_BIRTH_GALLERY, 'Gallery'),
-                      _mobileMenuItem(Routes.ART_OF_BIRTH_CAMPAIGN, 'Campaign'),
-                      _mobileMenuItem(Routes.ART_OF_BIRTH_THIRD_LIFE, 'Third Life'),
-                      _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Participate'),
+                    const Spacer(),
+                    if (showNavLinks) ...[
+                      _TopNavLink(
+                        label: 'Home',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH,
+                        onTap: widget.onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
+                      ),
+                      _TopNavLink(
+                        label: 'Journey',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_JOURNEY,
+                        onTap: widget.onJourneyPressed ?? () => _navigate(Routes.ART_OF_BIRTH_JOURNEY),
+                      ),
+                      _TopNavLink(
+                        label: 'Gallery',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_GALLERY,
+                        onTap: widget.onGalleryPressed ?? () => _navigate(Routes.ART_OF_BIRTH_GALLERY),
+                      ),
+                      _TopNavLink(
+                        label: 'Campaign',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_CAMPAIGN,
+                        onTap: widget.onCampaignPressed ?? () => _navigate(Routes.ART_OF_BIRTH_CAMPAIGN),
+                      ),
+                      _TopNavLink(
+                        label: 'Third Life',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_THIRD_LIFE,
+                        onTap: widget.onThirdLifePressed ?? () => _navigate(Routes.ART_OF_BIRTH_THIRD_LIFE),
+                      ),
+                      const SizedBox(width: 12),
                     ],
-                  ),
-                ],
-              ],
+                    _PrimaryActionButton(
+                      label: 'Participate',
+                      onTap: widget.onRsvpPressed,
+                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 10),
+                    ),
+                    if (!showNavLinks) ...[
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed: () => setState(() => _mobileMenuOpen = !_mobileMenuOpen),
+                        icon: Icon(_mobileMenuOpen ? Icons.close : Icons.menu, color: AppColors.primary, size: 24),
+                        tooltip: 'Menu',
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          if (!showNavLinks)
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: _mobileMenuOpen
+                  ? Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: AppColors.background,
+                        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+                      ),
+                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _mobileMenuItem(Routes.ART_OF_BIRTH, 'Home'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_JOURNEY, 'Journey'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_GALLERY, 'Gallery'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_CAMPAIGN, 'Campaign'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_THIRD_LIFE, 'Third Life'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Participate'),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+        ],
       ),
     );
   }
 
-  PopupMenuItem<String> _mobileMenuItem(String route, String label) {
-    final isActive = activeRoute == route;
-    return PopupMenuItem<String>(
-      value: route,
-      child: Text(
-        label,
-        style: TextStyle(
-          color: isActive ? AppColors.primary : AppColors.text,
-          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-          fontSize: 14,
+  Widget _mobileMenuItem(String route, String label) {
+    final isActive = widget.activeRoute == route;
+    return InkWell(
+      onTap: () => _navigate(route),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        child: Row(
+          children: [
+            if (isActive)
+              Container(
+                width: 6,
+                height: 6,
+                margin: const EdgeInsets.only(right: 10),
+                decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+              ),
+            Text(
+              label,
+              style: TextStyle(
+                color: isActive ? AppColors.primary : AppColors.text,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 15,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -323,7 +380,7 @@ class _HeroCopy extends StatelessWidget {
             children: [
               _HeroDarkActionButton(label: 'Explore the Project', onTap: onExplorePressed, filled: true),
               _HeroDarkActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
-              _HeroDarkActionButton(label: 'Replay 3D Tree', onTap: replayTyreTreeAnimation, icon: Icons.replay),
+              // _HeroDarkActionButton(label: 'Replay 3D Tree', onTap: replayTyreTreeAnimation, icon: Icons.replay),
             ],
           ),
         ],
@@ -338,6 +395,7 @@ class _HeroDarkActionButton extends StatefulWidget {
   final bool filled;
   final IconData? icon;
 
+  // ignore: unused_element_parameter
   const _HeroDarkActionButton({required this.label, required this.onTap, this.filled = false, this.icon});
 
   @override
@@ -368,7 +426,7 @@ class _HeroDarkActionButtonState extends State<_HeroDarkActionButton> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.icon != null) ...[Icon(widget.icon, size: 15, color: AppColors.surface), const SizedBox(width: 6)],
+              // if (widget.icon != null) ...[Icon(widget.icon, size: 15, color: AppColors.surface), const SizedBox(width: 6)],
               Text(
                 widget.label,
                 style: const TextStyle(color: AppColors.surface, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.4),
