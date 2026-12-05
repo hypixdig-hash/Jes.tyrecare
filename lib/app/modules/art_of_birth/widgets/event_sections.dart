@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/services/external_link.dart';
 import '../../../data/services/poster_download.dart';
+import '../../../routes/app_pages.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
 import 'tyre_tree_embed.dart';
@@ -11,7 +12,9 @@ const String _kKarukuttyMapUrl = 'https://share.google/MsbTLtyLMzJe9SIcY';
 const String _kSndpMapUrl = 'https://share.google/JzwfByxOGV4fytI8n';
 
 class EventTopBar extends StatelessWidget {
+  final String activeRoute;
   final VoidCallback onRsvpPressed;
+  final VoidCallback? onHomePressed;
   final VoidCallback? onJourneyPressed;
   final VoidCallback? onCampaignPressed;
   final VoidCallback? onThirdLifePressed;
@@ -19,18 +22,25 @@ class EventTopBar extends StatelessWidget {
 
   const EventTopBar({
     super.key,
+    this.activeRoute = Routes.ART_OF_BIRTH,
     required this.onRsvpPressed,
+    this.onHomePressed,
     this.onJourneyPressed,
     this.onCampaignPressed,
     this.onThirdLifePressed,
     this.onGalleryPressed,
   });
 
+  void _navigate(String route) {
+    if (activeRoute == route) return;
+    Get.offNamed(route);
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final isMobile = width < 640;
-    final showNavLinks = width >= 860;
+    final showNavLinks = width >= 880;
 
     return Container(
       width: double.infinity,
@@ -45,42 +55,103 @@ class EventTopBar extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 14),
             child: Row(
               children: [
-                // Stand-in JES circular badge
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(color: AppColors.text, shape: BoxShape.circle),
-                  child: const Center(
-                    child: Text(
-                      'JES',
-                      style: TextStyle(color: AppColors.surface, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(color: AppColors.text, shape: BoxShape.circle),
+                          child: const Center(
+                            child: Text(
+                              'JES',
+                              style: TextStyle(color: AppColors.surface, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          isMobile ? 'JES x MAYINARC' : 'JES TYRE CARE x MAYINARC',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    'JES TYRE CARE x MAYINARC',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
                   ),
                 ),
                 const Spacer(),
                 if (showNavLinks) ...[
-                  if (onJourneyPressed != null) _TopNavLink(label: 'Journey', onTap: onJourneyPressed!),
-                  if (onGalleryPressed != null) _TopNavLink(label: 'Gallery', onTap: onGalleryPressed!),
-                  if (onCampaignPressed != null) _TopNavLink(label: 'Campaign', onTap: onCampaignPressed!),
-                  if (onThirdLifePressed != null) _TopNavLink(label: 'Third Life', onTap: onThirdLifePressed!),
+                  _TopNavLink(
+                    label: 'Home',
+                    isActive: activeRoute == Routes.ART_OF_BIRTH,
+                    onTap: onHomePressed ?? () => _navigate(Routes.ART_OF_BIRTH),
+                  ),
+                  _TopNavLink(
+                    label: 'Journey',
+                    isActive: activeRoute == Routes.ART_OF_BIRTH_JOURNEY,
+                    onTap: onJourneyPressed ?? () => _navigate(Routes.ART_OF_BIRTH_JOURNEY),
+                  ),
+                  _TopNavLink(
+                    label: 'Gallery',
+                    isActive: activeRoute == Routes.ART_OF_BIRTH_GALLERY,
+                    onTap: onGalleryPressed ?? () => _navigate(Routes.ART_OF_BIRTH_GALLERY),
+                  ),
+                  _TopNavLink(
+                    label: 'Campaign',
+                    isActive: activeRoute == Routes.ART_OF_BIRTH_CAMPAIGN,
+                    onTap: onCampaignPressed ?? () => _navigate(Routes.ART_OF_BIRTH_CAMPAIGN),
+                  ),
+                  _TopNavLink(
+                    label: 'Third Life',
+                    isActive: activeRoute == Routes.ART_OF_BIRTH_THIRD_LIFE,
+                    onTap: onThirdLifePressed ?? () => _navigate(Routes.ART_OF_BIRTH_THIRD_LIFE),
+                  ),
                   const SizedBox(width: 12),
                 ],
                 _PrimaryActionButton(
                   label: 'Participate',
                   onTap: onRsvpPressed,
-                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 20, vertical: 10),
+                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 10),
                 ),
+                if (!showNavLinks) ...[
+                  const SizedBox(width: 8),
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.menu, color: AppColors.primary, size: 24),
+                    color: AppColors.surface,
+                    tooltip: 'Menu',
+                    onSelected: _navigate,
+                    itemBuilder: (_) => [
+                      _mobileMenuItem(Routes.ART_OF_BIRTH, 'Home'),
+                      _mobileMenuItem(Routes.ART_OF_BIRTH_JOURNEY, 'Journey'),
+                      _mobileMenuItem(Routes.ART_OF_BIRTH_GALLERY, 'Gallery'),
+                      _mobileMenuItem(Routes.ART_OF_BIRTH_CAMPAIGN, 'Campaign'),
+                      _mobileMenuItem(Routes.ART_OF_BIRTH_THIRD_LIFE, 'Third Life'),
+                      _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Participate'),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _mobileMenuItem(String route, String label) {
+    final isActive = activeRoute == route;
+    return PopupMenuItem<String>(
+      value: route,
+      child: Text(
+        label,
+        style: TextStyle(
+          color: isActive ? AppColors.primary : AppColors.text,
+          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+          fontSize: 14,
         ),
       ),
     );
@@ -89,9 +160,10 @@ class EventTopBar extends StatelessWidget {
 
 class _TopNavLink extends StatefulWidget {
   final String label;
+  final bool isActive;
   final VoidCallback onTap;
 
-  const _TopNavLink({required this.label, required this.onTap});
+  const _TopNavLink({required this.label, this.isActive = false, required this.onTap});
 
   @override
   State<_TopNavLink> createState() => _TopNavLinkState();
@@ -102,20 +174,30 @@ class _TopNavLinkState extends State<_TopNavLink> {
 
   @override
   Widget build(BuildContext context) {
+    final highlighted = widget.isActive || _hovered;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: widget.isActive ? AppColors.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
           child: Text(
             widget.label,
             style: TextStyle(
-              color: _hovered ? AppColors.primary : AppColors.textMuted,
+              color: highlighted ? AppColors.primary : AppColors.textMuted,
               fontSize: 13,
-              fontWeight: _hovered ? FontWeight.w600 : FontWeight.w500,
+              fontWeight: widget.isActive ? FontWeight.w700 : (_hovered ? FontWeight.w600 : FontWeight.w500),
             ),
           ),
         ),
