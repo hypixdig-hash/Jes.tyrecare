@@ -185,12 +185,7 @@ class _TopNavLinkState extends State<_TopNavLink> {
           margin: const EdgeInsets.symmetric(horizontal: 10),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: widget.isActive ? AppColors.accent : Colors.transparent,
-                width: 2,
-              ),
-            ),
+            border: Border(bottom: BorderSide(color: widget.isActive ? AppColors.accent : Colors.transparent, width: 2)),
           ),
           child: Text(
             widget.label,
@@ -391,7 +386,7 @@ class EventStatsStrip extends StatelessWidget {
 
   static const List<Map<String, String>> _stats = [
     {'label': 'HEIGHT', 'value': '25 ft'},
-    {'label': 'MILESTONE', 'value': '14 Years'},
+    {'label': 'MILESTONE', 'value': '12 Years'},
     {'label': 'WINNERS', 'value': 'Dec 31'},
     {'label': 'VENUE', 'value': 'JES Tyre Care, Angamaly'},
   ];
@@ -867,7 +862,7 @@ class EventCreditsSection extends StatelessWidget {
                       _CreditBlock(
                         eyebrow: 'PRESENTED BY',
                         name: 'JES Tyre Care',
-                        tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                        tagline: '12 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
                       ),
                       SizedBox(height: 32),
                       _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
@@ -879,7 +874,7 @@ class EventCreditsSection extends StatelessWidget {
                         child: _CreditBlock(
                           eyebrow: 'PRESENTED BY',
                           name: 'JES Tyre Care',
-                          tagline: '14 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                          tagline: '12 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
                         ),
                       ),
                       SizedBox(width: 48),
@@ -933,6 +928,11 @@ class EventGallerySection extends StatelessWidget {
       'align': Alignment(0.0, -0.1),
     },
     {
+      'asset': 'assets/images/making_11.jpg',
+      'caption': 'On-site coordination — planning next assembly steps together.',
+      'align': Alignment(0.0, -0.2),
+    },
+    {
       'asset': 'assets/images/making_2.jpg',
       'caption': 'Precision cutting — shaping jigs and mounting templates together.',
       'align': Alignment(0.0, -0.05),
@@ -963,6 +963,38 @@ class EventGallerySection extends StatelessWidget {
       'asset': 'assets/images/making_9.jpg',
       'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
       'align': Alignment(0.0, 0.25),
+    },
+    {'asset': 'assets/images/making_10.jpg', 'caption': 'Chop-saw cutting — sizing discarded tyre sections to spec.', 'align': Alignment(0.0, -0.05)},
+
+    {'asset': 'assets/images/making_12.jpg', 'caption': 'Precision inspection — checking cut tyre treads at the saw.', 'align': Alignment(0.0, -0.3)},
+    {
+      'asset': 'assets/images/making_13.jpg',
+      'caption': 'Hand marking — measuring individual tyre leaves for clean symmetry.',
+      'align': Alignment(0.0, -0.1),
+    },
+    {'asset': 'assets/images/making_14.jpg', 'caption': 'Template prep — aligning wooden jigs before batch cutting.', 'align': Alignment(0.0, -0.25)},
+    {'asset': 'assets/images/making_15.jpg', 'caption': 'Ring shaping — bending and hammering steel frame bands.', 'align': Alignment(0.0, -0.3)},
+    {
+      'asset': 'assets/images/making_16.jpg',
+      'caption': 'Height check — verifying the 25-foot steel cone dimensions.',
+      'align': Alignment(0.0, -0.15),
+    },
+    {
+      'asset': 'assets/images/making_17.jpg',
+      'caption': 'Jig fabrication — sawing custom wooden fixtures for leaf cuts.',
+      'align': Alignment(0.0, -0.25),
+    },
+    {
+      'asset': 'assets/images/making_18.jpg',
+      'caption': 'Workshop yard — hundreds of cut scrap tyres sorted for the build.',
+      'align': Alignment.center,
+    },
+    {'asset': 'assets/images/making_19.jpg', 'caption': 'Teamwork — shaping and fastening templates side by side.', 'align': Alignment(0.0, -0.1)},
+    {'asset': 'assets/images/making_20.jpg', 'caption': 'Evening break — resting beside the rising tyre-leaf tower.', 'align': Alignment(0.0, -0.3)},
+    {
+      'asset': 'assets/images/making_21.jpg',
+      'caption': 'Wrapping the cone — securing strapped tyre-leaf rows onto the frame.',
+      'align': Alignment(0.0, -0.3),
     },
   ];
 
@@ -1082,10 +1114,7 @@ class GiveawayPopupDialog extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 32,
-        vertical: 24,
-      ),
+      insetPadding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 32, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
         child: Container(
@@ -1093,13 +1122,7 @@ class GiveawayPopupDialog extends StatelessWidget {
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: AppColors.accent.withValues(alpha: 0.65), width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
-              ),
-            ],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 28, offset: const Offset(0, 12))],
           ),
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
@@ -1108,11 +1131,7 @@ class GiveawayPopupDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Gold top accent bar
-                Container(
-                  height: 4,
-                  width: double.infinity,
-                  color: AppColors.accent,
-                ),
+                Container(height: 4, width: double.infinity, color: AppColors.accent),
                 Padding(
                   padding: EdgeInsets.all(isMobile ? 20 : 32),
                   child: Column(
@@ -1127,22 +1146,12 @@ class GiveawayPopupDialog extends StatelessWidget {
                               children: [
                                 Text(
                                   'CHRISTMAS & NEW YEAR GIVEAWAY',
-                                  style: TextStyle(
-                                    color: AppColors.accent,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.8,
-                                  ),
+                                  style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                                 ),
                                 SizedBox(height: 8),
                                 Text(
                                   'Win a brand-new set of tyres',
-                                  style: TextStyle(
-                                    fontFamily: 'Georgia',
-                                    color: AppColors.surface,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                                  style: TextStyle(fontFamily: 'Georgia', color: AppColors.surface, fontSize: 24, fontWeight: FontWeight.w400),
                                 ),
                               ],
                             ),
@@ -1213,18 +1222,9 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
             if (isMobile) ...[
               _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
               const SizedBox(height: 12),
-              _RsvpInput(
-                controller: controller.contactController,
-                hint: 'Phone / WhatsApp Number *',
-                icon: Icons.phone_outlined,
-                isPhone: true,
-              ),
+              _RsvpInput(controller: controller.contactController, hint: 'Phone / WhatsApp Number *', icon: Icons.phone_outlined, isPhone: true),
               const SizedBox(height: 12),
-              _RsvpInput(
-                controller: controller.instagramController,
-                hint: 'Instagram Handle (e.g. @username) *',
-                icon: Icons.alternate_email,
-              ),
+              _RsvpInput(controller: controller.instagramController, hint: 'Instagram Handle (e.g. @username) *', icon: Icons.alternate_email),
               const SizedBox(height: 12),
               _RsvpInput(
                 controller: controller.vehicleController,
@@ -1299,10 +1299,7 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
             if (controller.showRulesError.value)
               const Padding(
                 padding: EdgeInsets.only(left: 12, top: 4),
-                child: Text(
-                  'Please confirm you have completed the giveaway steps.',
-                  style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
-                ),
+                child: Text('Please confirm you have completed the giveaway steps.', style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12)),
               ),
             if (controller.submitFailed.value)
               const Padding(

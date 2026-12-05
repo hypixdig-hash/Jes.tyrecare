@@ -8,15 +8,9 @@ import 'package:jes_tyrecare_website/app/routes/app_pages.dart';
 import 'package:jes_tyrecare_website/app/theme/app_theme.dart';
 
 void main() {
-  testWidgets('ArtOfBirth Home screen renders hero, stats, and credits',
-      (WidgetTester tester) async {
+  testWidgets('ArtOfBirth Home screen renders hero, stats, and credits', (WidgetTester tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        getPages: AppPages.routes,
-        home: const ArtOfBirthView(),
-      ),
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthView()),
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
@@ -30,65 +24,41 @@ void main() {
     expect(find.text('JES TYRE CARE x MAYINARC'), findsOneWidget);
     expect(find.text('TYRE REBORN'), findsOneWidget);
     expect(find.text('25 ft'), findsOneWidget);
-    expect(find.text('14 Years'), findsOneWidget);
+    expect(find.text('12 Years'), findsOneWidget);
     expect(find.text('Dec 31'), findsOneWidget);
     expect(find.text('Participate'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthJourneyView renders process & tributes',
-      (WidgetTester tester) async {
+  testWidgets('ArtOfBirthJourneyView renders process & tributes', (WidgetTester tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        getPages: AppPages.routes,
-        home: const ArtOfBirthJourneyView(),
-      ),
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthJourneyView()),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('From scrap to structure'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthCampaignView renders campaign & giveaway steps',
-      (WidgetTester tester) async {
+  testWidgets('ArtOfBirthCampaignView renders campaign & giveaway steps', (WidgetTester tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        getPages: AppPages.routes,
-        home: const ArtOfBirthCampaignView(),
-      ),
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthCampaignView()),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Don\'t Leave a Tyre Behind. Give It a Second Life.'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthThirdLifeView renders Third Life & Tyres and Nature',
-      (WidgetTester tester) async {
+  testWidgets('ArtOfBirthThirdLifeView renders Third Life & Tyres and Nature', (WidgetTester tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        getPages: AppPages.routes,
-        home: const ArtOfBirthThirdLifeView(),
-      ),
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthThirdLifeView()),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Don\'t End the Journey. Give It a Third Life.'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthParticipateView renders Giveaway Entry Form',
-      (WidgetTester tester) async {
+  testWidgets('ArtOfBirthParticipateView renders Giveaway Entry Form', (WidgetTester tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        theme: AppTheme.theme,
-        initialBinding: ArtOfBirthBinding(),
-        getPages: AppPages.routes,
-        home: const ArtOfBirthParticipateView(),
-      ),
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthParticipateView()),
     );
     await tester.pumpAndSettle();
 
@@ -103,10 +73,7 @@ void main() {
         home: const Scaffold(
           backgroundColor: Color(0xFF17382A),
           body: Center(
-            child: Text(
-              'Under Development',
-              style: TextStyle(color: Colors.white),
-            ),
+            child: Text('Under Development', style: TextStyle(color: Colors.white)),
           ),
         ),
       ),
