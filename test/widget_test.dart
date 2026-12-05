@@ -18,7 +18,14 @@ void main() {
         home: const ArtOfBirthView(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
+
+    // Verify the welcome giveaway popup appears with Close button and can be dismissed
+    expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('Win a brand-new set of tyres'), findsNothing);
 
     expect(find.text('JES TYRE CARE x MAYINARC'), findsOneWidget);
     expect(find.text('TYRE REBORN'), findsOneWidget);

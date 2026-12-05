@@ -38,7 +38,8 @@ class _TyreTreeEmbedState extends State<TyreTreeEmbed> {
         ..style.height = '100%'
         ..style.border = '0'
         ..style.background = 'transparent'
-        ..style.colorScheme = 'light';
+        ..style.colorScheme = 'light'
+        ..style.pointerEvents = 'none';
       _activeTyreTreeIframe = iframe;
       return iframe;
     });

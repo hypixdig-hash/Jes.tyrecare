@@ -11,6 +11,10 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.showWelcomePopupIfNeeded();
+    });
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(

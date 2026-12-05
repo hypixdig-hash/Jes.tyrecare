@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/services/google_form_service.dart';
 import '../../../data/services/poster_download.dart';
+import '../widgets/event_sections.dart';
 
 class ArtOfBirthController extends GetxController {
+  static bool _hasShownWelcomePopup = false;
   final scrollController = ScrollController();
   final journeyKey = GlobalKey();
   final campaignKey = GlobalKey();
@@ -30,6 +32,19 @@ class ArtOfBirthController extends GetxController {
   void onInit() {
     super.onInit();
     scrollController.addListener(_onScroll);
+  }
+
+  void showWelcomePopupIfNeeded() {
+    if (_hasShownWelcomePopup) return;
+    _hasShownWelcomePopup = true;
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (Get.isDialogOpen == true) return;
+      Get.dialog(
+        const GiveawayPopupDialog(),
+        barrierDismissible: true,
+        barrierColor: Colors.black.withValues(alpha: 0.72),
+      );
+    });
   }
 
   void _onScroll() {

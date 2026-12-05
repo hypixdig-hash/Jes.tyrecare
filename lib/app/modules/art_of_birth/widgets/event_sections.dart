@@ -1059,141 +1059,271 @@ class EventRsvpSection extends GetView<ArtOfBirthController> {
                   style: TextStyle(color: AppColors.surface.withValues(alpha: 0.78), fontSize: 14),
                 ),
                 const SizedBox(height: 28),
-                Obx(() {
-                  if (controller.isSubmitted.value) {
-                    return _RsvpConfirmation(
-                      participantName: controller.nameController.text.trim(),
-                      instagramHandle: controller.instagramController.text.trim(),
-                      onDownloadAgain: controller.downloadPoster,
-                      onReset: controller.resetRsvp,
-                    );
-                  }
-                  return Form(
-                    key: controller.formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (isMobile) ...[
-                          _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
-                          const SizedBox(height: 12),
-                          _RsvpInput(
-                            controller: controller.contactController,
-                            hint: 'Phone / WhatsApp Number *',
-                            icon: Icons.phone_outlined,
-                            isPhone: true,
-                          ),
-                          const SizedBox(height: 12),
-                          _RsvpInput(
-                            controller: controller.instagramController,
-                            hint: 'Instagram Handle (e.g. @username) *',
-                            icon: Icons.alternate_email,
-                          ),
-                          const SizedBox(height: 12),
-                          _RsvpInput(
-                            controller: controller.vehicleController,
-                            hint: 'Car / Vehicle Model (optional)',
-                            icon: Icons.directions_car_outlined,
-                            requiredField: false,
-                          ),
-                        ] else ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: _RsvpInput(
-                                  controller: controller.contactController,
-                                  hint: 'Phone / WhatsApp Number *',
-                                  icon: Icons.phone_outlined,
-                                  isPhone: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _RsvpInput(
-                                  controller: controller.instagramController,
-                                  hint: 'Instagram Handle (e.g. @username) *',
-                                  icon: Icons.alternate_email,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: _RsvpInput(
-                                  controller: controller.vehicleController,
-                                  hint: 'Car / Vehicle Model (optional)',
-                                  icon: Icons.directions_car_outlined,
-                                  requiredField: false,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        const SizedBox(height: 18),
-                        // Participation checklist confirmation
-                        InkWell(
-                          onTap: () => controller.toggleAgreed(!controller.agreedToRules.value),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Checkbox(
-                                value: controller.agreedToRules.value,
-                                onChanged: controller.toggleAgreed,
-                                activeColor: AppColors.accent,
-                                checkColor: AppColors.surface,
-                                side: BorderSide(color: AppColors.surface.withValues(alpha: 0.65), width: 1.5),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'I follow @jes.tyrecare and have shared the ART OF REBIRTH photo / selfie tagging @jes.tyrecare.',
-                                  style: TextStyle(color: AppColors.surface.withValues(alpha: 0.9), fontSize: 13, height: 1.4),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (controller.showRulesError.value)
-                          const Padding(
-                            padding: EdgeInsets.only(left: 12, top: 4),
-                            child: Text(
-                              'Please confirm you have completed the giveaway steps.',
-                              style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
-                            ),
-                          ),
-                        if (controller.submitFailed.value)
-                          const Padding(
-                            padding: EdgeInsets.only(left: 12, top: 6),
-                            child: Text(
-                              'Could not submit right now. Please check your connection and try again.',
-                              style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
-                            ),
-                          ),
-                        const SizedBox(height: 22),
-                        SizedBox(
-                          width: isMobile ? double.infinity : 220,
-                          child: _AccentSubmitButton(
-                            label: controller.isSubmitting.value ? 'Submitting...' : 'Submit',
-                            onTap: controller.isSubmitting.value ? null : controller.submitRsvp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                _GiveawayFormBody(isMobile: isMobile),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Alert popup shown on initial load of [Routes.ART_OF_BIRTH], allowing the
+/// visitor to complete the Giveaway Entry Form right away or close it to
+/// explore the website first.
+class GiveawayPopupDialog extends StatelessWidget {
+  const GiveawayPopupDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final isMobile = width < 680;
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 32,
+        vertical: 24,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.accent.withValues(alpha: 0.65), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Gold top accent bar
+                Container(
+                  height: 4,
+                  width: double.infinity,
+                  color: AppColors.accent,
+                ),
+                Padding(
+                  padding: EdgeInsets.all(isMobile ? 20 : 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'CHRISTMAS & NEW YEAR GIVEAWAY',
+                                  style: TextStyle(
+                                    color: AppColors.accent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.8,
+                                  ),
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Win a brand-new set of tyres',
+                                  style: TextStyle(
+                                    fontFamily: 'Georgia',
+                                    color: AppColors.surface,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+                            icon: const Icon(Icons.close, color: AppColors.surface, size: 22),
+                            tooltip: 'Close & explore site',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Enter your details now, or close this popup to explore the TYRE REBORN site first.',
+                        style: TextStyle(color: AppColors.surface.withValues(alpha: 0.8), fontSize: 13, height: 1.5),
+                      ),
+                      const SizedBox(height: 22),
+                      _GiveawayFormBody(isMobile: isMobile),
+                      const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+                          child: Text(
+                            'Explore the site first →',
+                            style: TextStyle(
+                              color: AppColors.surface.withValues(alpha: 0.85),
+                              fontSize: 13,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.surface.withValues(alpha: 0.55),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GiveawayFormBody extends GetView<ArtOfBirthController> {
+  final bool isMobile;
+
+  const _GiveawayFormBody({required this.isMobile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (controller.isSubmitted.value) {
+        return _RsvpConfirmation(
+          participantName: controller.nameController.text.trim(),
+          instagramHandle: controller.instagramController.text.trim(),
+          onDownloadAgain: controller.downloadPoster,
+          onReset: controller.resetRsvp,
+        );
+      }
+      return Form(
+        key: controller.formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isMobile) ...[
+              _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
+              const SizedBox(height: 12),
+              _RsvpInput(
+                controller: controller.contactController,
+                hint: 'Phone / WhatsApp Number *',
+                icon: Icons.phone_outlined,
+                isPhone: true,
+              ),
+              const SizedBox(height: 12),
+              _RsvpInput(
+                controller: controller.instagramController,
+                hint: 'Instagram Handle (e.g. @username) *',
+                icon: Icons.alternate_email,
+              ),
+              const SizedBox(height: 12),
+              _RsvpInput(
+                controller: controller.vehicleController,
+                hint: 'Car / Vehicle Model (optional)',
+                icon: Icons.directions_car_outlined,
+                requiredField: false,
+              ),
+            ] else ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _RsvpInput(controller: controller.nameController, hint: 'Full Name *', icon: Icons.person_outline),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _RsvpInput(
+                      controller: controller.contactController,
+                      hint: 'Phone / WhatsApp Number *',
+                      icon: Icons.phone_outlined,
+                      isPhone: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _RsvpInput(
+                      controller: controller.instagramController,
+                      hint: 'Instagram Handle (e.g. @username) *',
+                      icon: Icons.alternate_email,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _RsvpInput(
+                      controller: controller.vehicleController,
+                      hint: 'Car / Vehicle Model (optional)',
+                      icon: Icons.directions_car_outlined,
+                      requiredField: false,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 18),
+            InkWell(
+              onTap: () => controller.toggleAgreed(!controller.agreedToRules.value),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    value: controller.agreedToRules.value,
+                    onChanged: controller.toggleAgreed,
+                    activeColor: AppColors.accent,
+                    checkColor: AppColors.surface,
+                    side: BorderSide(color: AppColors.surface.withValues(alpha: 0.65), width: 1.5),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'I follow @jes.tyrecare and have shared the ART OF REBIRTH photo / selfie tagging @jes.tyrecare.',
+                      style: TextStyle(color: AppColors.surface.withValues(alpha: 0.9), fontSize: 13, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (controller.showRulesError.value)
+              const Padding(
+                padding: EdgeInsets.only(left: 12, top: 4),
+                child: Text(
+                  'Please confirm you have completed the giveaway steps.',
+                  style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
+                ),
+              ),
+            if (controller.submitFailed.value)
+              const Padding(
+                padding: EdgeInsets.only(left: 12, top: 6),
+                child: Text(
+                  'Could not submit right now. Please check your connection and try again.',
+                  style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
+                ),
+              ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: isMobile ? double.infinity : 220,
+              child: _AccentSubmitButton(
+                label: controller.isSubmitting.value ? 'Submitting...' : 'Submit',
+                onTap: controller.isSubmitting.value ? null : controller.submitRsvp,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 
