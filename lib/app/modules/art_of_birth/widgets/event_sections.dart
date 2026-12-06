@@ -749,7 +749,7 @@ class _ProcessStepCard extends StatelessWidget {
 class EventGiveawaySection extends StatelessWidget {
   const EventGiveawaySection({super.key});
 
-  static const List<Map<String, String>> _steps = [
+  static const List<Map<String, String>> steps = [
     {'num': '01', 'title': 'Follow @jes.tyrecare', 'desc': 'Follow our official Instagram page to enter and stay updated.'},
     {
       'num': '02',
@@ -792,7 +792,7 @@ class EventGiveawaySection extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 680),
                   child: const Text(
                     'Spot discarded automobile tyres harming nature, photograph them with their location, '
-                    'or join our 14-year Angamaly celebration giveaway to win a brand-new set of tyres for your car! '
+                    'or join our 12-year Angamaly celebration giveaway to win a brand-new set of tyres for your car! '
                     'Note: Collection arrangements, acceptance, and courier coordination must be confirmed with JES Tyre Care before dispatch.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.6),
                   ),
@@ -800,7 +800,7 @@ class EventGiveawaySection extends StatelessWidget {
                 const SizedBox(height: 32),
                 isMobile
                     ? Column(
-                        children: _steps
+                        children: steps
                             .map(
                               (step) => Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
@@ -811,11 +811,11 @@ class EventGiveawaySection extends StatelessWidget {
                       )
                     : Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: List.generate(_steps.length, (i) {
-                          final step = _steps[i];
+                        children: List.generate(steps.length, (i) {
+                          final step = steps[i];
                           return Expanded(
                             child: Padding(
-                              padding: EdgeInsets.only(right: i < _steps.length - 1 ? 18 : 0),
+                              padding: EdgeInsets.only(right: i < steps.length - 1 ? 18 : 0),
                               child: _GiveawayStepCard(number: step['num']!, title: step['title']!, description: step['desc']!),
                             ),
                           );
@@ -1330,7 +1330,9 @@ class GiveawayPopupDialog extends StatelessWidget {
                         'Enter your details now, or close this popup to explore the ART OF REBIRTH site first.',
                         style: TextStyle(color: AppColors.surface.withValues(alpha: 0.8), fontSize: 13, height: 1.5),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 18),
+                      _PopupCriteriaGrid(isMobile: isMobile),
+                      const SizedBox(height: 20),
                       _GiveawayFormBody(isMobile: isMobile),
                       const SizedBox(height: 14),
                       Align(
@@ -1355,6 +1357,104 @@ class GiveawayPopupDialog extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PopupCriteriaGrid extends StatelessWidget {
+  final bool isMobile;
+
+  const _PopupCriteriaGrid({required this.isMobile});
+
+  @override
+  Widget build(BuildContext context) {
+    const steps = EventGiveawaySection.steps;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'GIVEAWAY CRITERIA',
+          style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.6),
+        ),
+        const SizedBox(height: 10),
+        if (isMobile)
+          Column(
+            children: steps
+                .map(
+                  (step) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _PopupCriteriaTile(step: step),
+                  ),
+                )
+                .toList(),
+          )
+        else
+          Column(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _PopupCriteriaTile(step: steps[0])),
+                  const SizedBox(width: 10),
+                  Expanded(child: _PopupCriteriaTile(step: steps[1])),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _PopupCriteriaTile(step: steps[2])),
+                  const SizedBox(width: 10),
+                  Expanded(child: _PopupCriteriaTile(step: steps[3])),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _PopupCriteriaTile extends StatelessWidget {
+  final Map<String, String> step;
+
+  const _PopupCriteriaTile({required this.step});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                step['num']!,
+                style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  step['title']!,
+                  style: const TextStyle(fontFamily: 'Georgia', color: AppColors.surface, fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(
+            step['desc']!,
+            style: TextStyle(color: AppColors.surface.withValues(alpha: 0.78), fontSize: 11.5, height: 1.4),
+          ),
+        ],
       ),
     );
   }

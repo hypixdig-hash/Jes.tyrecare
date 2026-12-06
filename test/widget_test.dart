@@ -27,10 +27,12 @@ void main() {
     expect(find.text('Giveaway'), findsWidgets);
     expect(find.text('OFFICIAL SPONSORSHIP PARTNER'), findsOneWidget);
 
-    // After 10 seconds, welcome giveaway popup appears with Close button
+    // After 10 seconds, welcome giveaway popup appears with criteria & Close button
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
+    expect(find.text('GIVEAWAY CRITERIA'), findsOneWidget);
+    expect(find.text('Follow @jes.tyrecare'), findsOneWidget);
 
     // Dismissing without submitting schedules it again after 10 seconds
     await tester.tap(find.byIcon(Icons.close));
