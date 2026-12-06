@@ -150,3 +150,18 @@ class ArtOfBirthParticipateView extends GetView<ArtOfBirthController> {
     );
   }
 }
+
+/// Screen 6: About & Contact (Company Info, Branch Locations, Instagram)
+class ArtOfBirthContactView extends GetView<ArtOfBirthController> {
+  const ArtOfBirthContactView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return EventPageShell(
+      activeRoute: Routes.ART_OF_BIRTH_CONTACT,
+      children: const [
+        EventContactSection(),
+      ],
+    );
+  }
+}

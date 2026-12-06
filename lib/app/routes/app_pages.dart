@@ -40,5 +40,11 @@ class AppPages {
       binding: ArtOfBirthBinding(),
       transition: Transition.fadeIn,
     ),
+    GetPage(
+      name: _Paths.ART_OF_BIRTH_CONTACT,
+      page: () => const ArtOfBirthContactView(),
+      binding: ArtOfBirthBinding(),
+      transition: Transition.fadeIn,
+    ),
   ];
 }

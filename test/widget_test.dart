@@ -53,6 +53,24 @@ void main() {
     expect(find.text('From scrap to structure'), findsOneWidget);
   });
 
+  testWidgets('ArtOfBirthGalleryView renders 4 stages and filters by stage', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthGalleryView()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Planning'), findsOneWidget);
+    expect(find.text('Making'), findsOneWidget);
+    expect(find.text('Fitting'), findsOneWidget);
+    expect(find.text('Output'), findsOneWidget);
+
+    await tester.tap(find.text('04 Output'));
+    await tester.pumpAndSettle();
+    expect(find.text('Output'), findsOneWidget);
+    expect(find.text('Output photos coming soon'), findsOneWidget);
+    expect(find.text('Planning'), findsNothing);
+  });
+
   testWidgets('ArtOfBirthThirdLifeView renders Third Life & Tyres and Nature', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthThirdLifeView()),
@@ -71,6 +89,18 @@ void main() {
     expect(find.text('Don\'t Leave a Tyre Behind. Give It a Second Life.'), findsOneWidget);
     expect(find.text('GIVEAWAY ENTRY FORM'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
+  });
+
+  testWidgets('ArtOfBirthContactView renders company info, branch locations, and Instagram handle', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthContactView()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ABOUT & CONTACT'), findsOneWidget);
+    expect(find.text('Angamaly (SNDP Junction) Branch'), findsWidgets);
+    expect(find.text('Karukutty Branch'), findsWidgets);
+    expect(find.text('@jes.tyrecare'), findsWidgets);
   });
 
   testWidgets('HomeView shows Under Development', (WidgetTester tester) async {

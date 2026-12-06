@@ -9,6 +9,7 @@ abstract class Routes {
   static const ART_OF_BIRTH_GALLERY = _Paths.ART_OF_BIRTH_GALLERY;
   static const ART_OF_BIRTH_THIRD_LIFE = _Paths.ART_OF_BIRTH_THIRD_LIFE;
   static const ART_OF_BIRTH_PARTICIPATE = _Paths.ART_OF_BIRTH_PARTICIPATE;
+  static const ART_OF_BIRTH_CONTACT = _Paths.ART_OF_BIRTH_CONTACT;
 }
 
 abstract class _Paths {
@@ -19,4 +20,5 @@ abstract class _Paths {
   static const ART_OF_BIRTH_GALLERY = '/art-of-birth/gallery';
   static const ART_OF_BIRTH_THIRD_LIFE = '/art-of-birth/third-life';
   static const ART_OF_BIRTH_PARTICIPATE = '/art-of-birth/participate';
+  static const ART_OF_BIRTH_CONTACT = '/art-of-birth/contact';
 }

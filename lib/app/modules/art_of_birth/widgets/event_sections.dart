@@ -50,7 +50,7 @@ class _EventTopBarState extends State<EventTopBar> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final isMobile = width < 640;
-    final showNavLinks = width >= 880;
+    final showNavLinks = width >= 960;
 
     return Container(
       width: double.infinity,
@@ -131,13 +131,14 @@ class _EventTopBarState extends State<EventTopBar> {
                         isActive: widget.activeRoute == Routes.ART_OF_BIRTH_THIRD_LIFE,
                         onTap: widget.onThirdLifePressed ?? () => _navigate(Routes.ART_OF_BIRTH_THIRD_LIFE),
                       ),
+                      _TopNavLink(
+                        label: 'Contact',
+                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_CONTACT,
+                        onTap: () => _navigate(Routes.ART_OF_BIRTH_CONTACT),
+                      ),
                       const SizedBox(width: 12),
                     ],
-                    _ProminentGiveawayButton(
-                      label: 'Giveaway',
-                      onTap: widget.onRsvpPressed,
-                      compact: isMobile,
-                    ),
+                    _ProminentGiveawayButton(label: 'Giveaway', onTap: widget.onRsvpPressed, compact: isMobile),
                     if (!showNavLinks) ...[
                       const SizedBox(width: 8),
                       IconButton(
@@ -170,6 +171,7 @@ class _EventTopBarState extends State<EventTopBar> {
                           _mobileMenuItem(Routes.ART_OF_BIRTH_JOURNEY, 'Journey'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_GALLERY, 'Gallery'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_THIRD_LIFE, 'Third Life'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_CONTACT, 'Contact'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Giveaway'),
                         ],
                       ),
@@ -411,22 +413,45 @@ class _HeroDarkActionButtonState extends State<_HeroDarkActionButton> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          padding: EdgeInsets.symmetric(horizontal: widget.filled ? 24 : 18, vertical: widget.filled ? 14 : 13),
           decoration: BoxDecoration(
-            color: widget.filled
-                ? (_hovered ? AppColors.accent.withValues(alpha: 0.9) : AppColors.accent)
-                : (_hovered ? AppColors.surface.withValues(alpha: 0.12) : Colors.transparent),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: widget.filled ? AppColors.accent : AppColors.surface.withValues(alpha: 0.4)),
+            gradient: widget.filled
+                ? LinearGradient(
+                    colors: _hovered ? const [Color(0xFFD4AE58), Color(0xFFB89440)] : const [Color(0xFFC59F49), AppColors.accent],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: widget.filled ? null : (_hovered ? AppColors.surface.withValues(alpha: 0.12) : Colors.transparent),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: widget.filled ? (_hovered ? const Color(0xFFF0D78C) : const Color(0xFFE2C374)) : AppColors.surface.withValues(alpha: 0.4),
+              width: widget.filled ? 1.3 : 1.0,
+            ),
+            boxShadow: widget.filled
+                ? [
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: _hovered ? 0.55 : 0.35),
+                      blurRadius: _hovered ? 18 : 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // if (widget.icon != null) ...[Icon(widget.icon, size: 15, color: AppColors.surface), const SizedBox(width: 6)],
+              if (widget.icon != null) ...[Icon(widget.icon, size: widget.filled ? 18 : 15, color: AppColors.surface), const SizedBox(width: 8)],
               Text(
                 widget.label,
-                style: const TextStyle(color: AppColors.surface, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.4),
+                style: TextStyle(
+                  color: AppColors.surface,
+                  fontSize: widget.filled ? 14 : 13,
+                  fontWeight: widget.filled ? FontWeight.w700 : FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
               ),
+              if (widget.filled) ...[const SizedBox(width: 6), const Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.surface)],
             ],
           ),
         ),
@@ -922,7 +947,7 @@ class SponsorshipPartnerSection extends StatelessWidget {
                           style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                         ),
                         const SizedBox(height: 14),
-                        Image.asset('assets/images/goodyear_logo.png', height: 54, fit: BoxFit.contain),
+                        Image.asset('assets/images/goodyear_logo.png', height: 90, fit: BoxFit.contain),
                         const SizedBox(height: 10),
                         const Text(
                           'Powered by Goodyear — supporting ART OF REBIRTH & our Christmas Giveaway.',
@@ -955,7 +980,7 @@ class SponsorshipPartnerSection extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 28),
-                        Image.asset('assets/images/goodyear_logo.png', height: 64, fit: BoxFit.contain),
+                        Image.asset('assets/images/goodyear_logo.png', height: 100, fit: BoxFit.contain),
                       ],
                     ),
             ),
@@ -1040,13 +1065,7 @@ class _CreditBlock extends StatelessWidget {
   final String? logoAsset;
   final bool darkLogoBg;
 
-  const _CreditBlock({
-    required this.eyebrow,
-    required this.name,
-    required this.tagline,
-    this.logoAsset,
-    this.darkLogoBg = false,
-  });
+  const _CreditBlock({required this.eyebrow, required this.name, required this.tagline, this.logoAsset, this.darkLogoBg = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1062,9 +1081,7 @@ class _CreditBlock extends StatelessWidget {
           Container(
             height: 44,
             padding: darkLogoBg ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6) : EdgeInsets.zero,
-            decoration: darkLogoBg
-                ? BoxDecoration(color: AppColors.text, borderRadius: BorderRadius.circular(4))
-                : null,
+            decoration: darkLogoBg ? BoxDecoration(color: AppColors.text, borderRadius: BorderRadius.circular(4)) : null,
             child: Image.asset(logoAsset!, height: 34, fit: BoxFit.contain),
           ),
           const SizedBox(height: 10),
@@ -1080,83 +1097,158 @@ class _CreditBlock extends StatelessWidget {
   }
 }
 
-class EventGallerySection extends StatelessWidget {
+class EventGallerySection extends StatefulWidget {
   const EventGallerySection({super.key});
 
+  @override
+  State<EventGallerySection> createState() => _EventGallerySectionState();
+}
+
+class _EventGallerySectionState extends State<EventGallerySection> {
+  String _selectedStage = 'All';
+
+  static const List<Map<String, String>> _stages = [
+    {'id': 'Planning', 'num': '01', 'title': 'Planning', 'subtitle': 'Architectural layout, wooden jigs, and material sorting.'},
+    {'id': 'Making', 'num': '02', 'title': 'Making', 'subtitle': 'Cutting, drilling, strapping tyre leaves, and welding steel rings.'},
+    {'id': 'Fitting', 'num': '03', 'title': 'Fitting', 'subtitle': 'Erecting the 25-foot steel cone and mounting tyre-leaf tiers.'},
+    {'id': 'Output', 'num': '04', 'title': 'Output', 'subtitle': 'Surface finishing and the completed ART OF REBIRTH installation.'},
+  ];
+
   static const List<Map<String, dynamic>> _photos = [
+    // 01. Planning
     {
+      'stage': 'Planning',
+      'asset': 'assets/images/making_22.jpg',
+      'caption': 'Team briefing — reviewing the wooden leaf jig beside stacked scrap tyres.',
+      'align': Alignment(0.0, -0.2),
+    },
+    {
+      'stage': 'Planning',
       'asset': 'assets/images/making_1.jpg',
       'caption': 'Planning & architectural review — mapping the 25-foot tyre leaf layout.',
       'align': Alignment(0.0, -0.1),
     },
     {
+      'stage': 'Planning',
       'asset': 'assets/images/making_11.jpg',
       'caption': 'On-site coordination — planning next assembly steps together.',
       'align': Alignment(0.0, -0.2),
     },
     {
-      'asset': 'assets/images/making_2.jpg',
-      'caption': 'Precision cutting — shaping jigs and mounting templates together.',
-      'align': Alignment(0.0, -0.05),
-    },
-    {'asset': 'assets/images/making_3.jpg', 'caption': 'Steel fabrication — welding the 25-foot conical framework.', 'align': Alignment(0.0, 0.05)},
-    {
-      'asset': 'assets/images/making_4.jpg',
-      'caption': 'Frame alignment — inspecting and reinforcing upper steel tiers.',
+      'stage': 'Planning',
+      'asset': 'assets/images/making_14.jpg',
+      'caption': 'Template prep — aligning wooden jigs before batch cutting.',
       'align': Alignment(0.0, -0.25),
     },
     {
-      'asset': 'assets/images/making_5.jpg',
-      'caption': 'Drilling tyre leaves — preparing hundreds of cut scrap tyre pieces.',
-      'align': Alignment(0.0, -0.15),
+      'stage': 'Planning',
+      'asset': 'assets/images/making_18.jpg',
+      'caption': 'Workshop yard — hundreds of cut scrap tyres sorted for the build.',
+      'align': Alignment.center,
     },
+
+    // 02. Making
     {
-      'asset': 'assets/images/making_6.jpg',
-      'caption': 'Strapping & fastening — assembling tyre-leaf strips by hand.',
-      'align': Alignment(0.0, -0.35),
-    },
-    {'asset': 'assets/images/making_7.jpg', 'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.', 'align': Alignment.center},
-    {
-      'asset': 'assets/images/making_8.jpg',
-      'caption': 'Night-shift mounting — securing tyre leaves onto the steel cone.',
+      'stage': 'Making',
+      'asset': 'assets/images/making_10.jpg',
+      'caption': 'Chop-saw cutting — sizing discarded tyre sections to spec.',
       'align': Alignment(0.0, -0.05),
     },
     {
-      'asset': 'assets/images/making_9.jpg',
-      'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
-      'align': Alignment(0.0, 0.25),
+      'stage': 'Making',
+      'asset': 'assets/images/making_12.jpg',
+      'caption': 'Precision inspection — checking cut tyre treads at the saw.',
+      'align': Alignment(0.0, -0.3),
     },
-    {'asset': 'assets/images/making_10.jpg', 'caption': 'Chop-saw cutting — sizing discarded tyre sections to spec.', 'align': Alignment(0.0, -0.05)},
-
-    {'asset': 'assets/images/making_12.jpg', 'caption': 'Precision inspection — checking cut tyre treads at the saw.', 'align': Alignment(0.0, -0.3)},
     {
+      'stage': 'Making',
       'asset': 'assets/images/making_13.jpg',
       'caption': 'Hand marking — measuring individual tyre leaves for clean symmetry.',
       'align': Alignment(0.0, -0.1),
     },
-    {'asset': 'assets/images/making_14.jpg', 'caption': 'Template prep — aligning wooden jigs before batch cutting.', 'align': Alignment(0.0, -0.25)},
-    {'asset': 'assets/images/making_15.jpg', 'caption': 'Ring shaping — bending and hammering steel frame bands.', 'align': Alignment(0.0, -0.3)},
     {
-      'asset': 'assets/images/making_16.jpg',
-      'caption': 'Height check — verifying the 25-foot steel cone dimensions.',
-      'align': Alignment(0.0, -0.15),
-    },
-    {
+      'stage': 'Making',
       'asset': 'assets/images/making_17.jpg',
       'caption': 'Jig fabrication — sawing custom wooden fixtures for leaf cuts.',
       'align': Alignment(0.0, -0.25),
     },
     {
-      'asset': 'assets/images/making_18.jpg',
-      'caption': 'Workshop yard — hundreds of cut scrap tyres sorted for the build.',
+      'stage': 'Making',
+      'asset': 'assets/images/making_2.jpg',
+      'caption': 'Precision cutting — shaping jigs and mounting templates together.',
+      'align': Alignment(0.0, -0.05),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_19.jpg',
+      'caption': 'Teamwork — shaping and fastening templates side by side.',
+      'align': Alignment(0.0, -0.1),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_5.jpg',
+      'caption': 'Drilling tyre leaves — preparing hundreds of cut scrap tyre pieces.',
+      'align': Alignment(0.0, -0.15),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_6.jpg',
+      'caption': 'Strapping & fastening — assembling tyre-leaf strips by hand.',
+      'align': Alignment(0.0, -0.35),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_7.jpg',
+      'caption': 'Tiered tyre-leaf rows — ready to wrap the 25-foot structure.',
       'align': Alignment.center,
     },
-    {'asset': 'assets/images/making_19.jpg', 'caption': 'Teamwork — shaping and fastening templates side by side.', 'align': Alignment(0.0, -0.1)},
-    {'asset': 'assets/images/making_20.jpg', 'caption': 'Evening break — resting beside the rising tyre-leaf tower.', 'align': Alignment(0.0, -0.3)},
     {
+      'stage': 'Making',
+      'asset': 'assets/images/making_15.jpg',
+      'caption': 'Ring shaping — bending and hammering steel frame bands.',
+      'align': Alignment(0.0, -0.3),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_3.jpg',
+      'caption': 'Steel fabrication — welding the 25-foot conical framework.',
+      'align': Alignment(0.0, 0.05),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_16.jpg',
+      'caption': 'Height check — verifying the 25-foot steel cone dimensions.',
+      'align': Alignment(0.0, -0.15),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_4.jpg',
+      'caption': 'Frame alignment — inspecting and reinforcing upper steel tiers.',
+      'align': Alignment(0.0, -0.25),
+    },
+    {
+      'stage': 'Making',
       'asset': 'assets/images/making_21.jpg',
       'caption': 'Wrapping the cone — securing strapped tyre-leaf rows onto the frame.',
       'align': Alignment(0.0, -0.3),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_8.jpg',
+      'caption': 'Night-shift mounting — securing tyre leaves onto the steel cone.',
+      'align': Alignment(0.0, -0.05),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_20.jpg',
+      'caption': 'Evening break — resting beside the rising tyre-leaf tower.',
+      'align': Alignment(0.0, -0.3),
+    },
+    {
+      'stage': 'Making',
+      'asset': 'assets/images/making_9.jpg',
+      'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
+      'align': Alignment(0.0, 0.25),
     },
   ];
 
@@ -1165,6 +1257,7 @@ class EventGallerySection extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final isMobile = width < 640;
     final isTablet = width >= 640 && width < 960;
+    final visibleStages = _selectedStage == 'All' ? _stages : _stages.where((s) => s['id'] == _selectedStage).toList();
 
     return Container(
       width: double.infinity,
@@ -1187,31 +1280,161 @@ class EventGallerySection extends StatelessWidget {
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 8),
-                const Text('Tap any photo to view full size.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                const SizedBox(height: 24),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cols = isMobile ? 1 : (isTablet ? 2 : 3);
-                    final cardWidth = (constraints.maxWidth - (cols - 1) * 18) / cols;
-                    return Wrap(
-                      spacing: 18,
-                      runSpacing: 18,
-                      children: _photos
-                          .map(
-                            (p) => SizedBox(
-                              width: cardWidth,
-                              child: _ProcessPhotoCard(
-                                assetPath: p['asset'] as String,
-                                caption: p['caption'] as String,
-                                thumbnailAlignment: p['align'] as Alignment,
-                              ),
+                const Text(
+                  '4 stages from planning to final output. Tap any photo to view full size.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
+                const SizedBox(height: 22),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    _StageFilterChip(label: 'All Stages', selected: _selectedStage == 'All', onTap: () => setState(() => _selectedStage = 'All')),
+                    ..._stages.map(
+                      (s) => _StageFilterChip(
+                        label: '${s['num']} ${s['title']}',
+                        selected: _selectedStage == s['id'],
+                        onTap: () => setState(() => _selectedStage = s['id']!),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                ...visibleStages.map((stage) {
+                  final stagePhotos = _photos.where((p) => p['stage'] == stage['id']).toList();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              stage['num']!,
+                              style: const TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.5),
                             ),
-                          )
-                          .toList(),
-                    );
-                  },
+                            const SizedBox(width: 10),
+                            Text(
+                              stage['title']!,
+                              style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w400),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(stage['subtitle']!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                        const SizedBox(height: 18),
+                        stagePhotos.isEmpty
+                            ? _StageComingSoonPlaceholder(stageTitle: stage['title']!)
+                            : LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final cols = isMobile ? 1 : (isTablet ? 2 : 3);
+                                  final cardWidth = (constraints.maxWidth - (cols - 1) * 18) / cols;
+                                  return Wrap(
+                                    spacing: 18,
+                                    runSpacing: 18,
+                                    children: stagePhotos
+                                        .map(
+                                          (p) => SizedBox(
+                                            width: cardWidth,
+                                            child: _ProcessPhotoCard(
+                                              assetPath: p['asset'] as String,
+                                              caption: p['caption'] as String,
+                                              thumbnailAlignment: p['align'] as Alignment,
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StageComingSoonPlaceholder extends StatelessWidget {
+  final String stageTitle;
+
+  const _StageComingSoonPlaceholder({required this.stageTitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
+            child: const Icon(Icons.photo_library_outlined, color: AppColors.accent, size: 22),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$stageTitle photos coming soon',
+                  style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w400),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Space reserved — images from this stage will be added shortly.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StageFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _StageFilterChip({required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.surface,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? AppColors.surface : AppColors.text,
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),
@@ -1335,21 +1558,21 @@ class GiveawayPopupDialog extends StatelessWidget {
                       const SizedBox(height: 20),
                       _GiveawayFormBody(isMobile: isMobile),
                       const SizedBox(height: 14),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-                          child: Text(
-                            'Explore the site first →',
-                            style: TextStyle(
-                              color: AppColors.surface.withValues(alpha: 0.85),
-                              fontSize: 13,
-                              decoration: TextDecoration.underline,
-                              decorationColor: AppColors.surface.withValues(alpha: 0.55),
-                            ),
-                          ),
-                        ),
-                      ),
+                      // Align(
+                      //   alignment: Alignment.centerRight,
+                      //   child: TextButton(
+                      //     onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+                      //     child: Text(
+                      //       'Explore the site first →',
+                      //       style: TextStyle(
+                      //         color: AppColors.surface.withValues(alpha: 0.85),
+                      //         fontSize: 13,
+                      //         decoration: TextDecoration.underline,
+                      //         decorationColor: AppColors.surface.withValues(alpha: 0.55),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
@@ -1450,10 +1673,7 @@ class _PopupCriteriaTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 5),
-          Text(
-            step['desc']!,
-            style: TextStyle(color: AppColors.surface.withValues(alpha: 0.78), fontSize: 11.5, height: 1.4),
-          ),
+          Text(step['desc']!, style: TextStyle(color: AppColors.surface.withValues(alpha: 0.78), fontSize: 11.5, height: 1.4)),
         ],
       ),
     );
@@ -1716,6 +1936,218 @@ class _RsvpConfirmation extends StatelessWidget {
   }
 }
 
+class EventContactSection extends StatelessWidget {
+  const EventContactSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 760;
+
+    return Container(
+      width: double.infinity,
+      color: AppColors.background,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1140),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 52),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'ABOUT & CONTACT',
+                  style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'JES Tyre Care — Angamaly & Karukutty',
+                  style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w400),
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: const Text(
+                    'Celebrating 12 years of trusted tyre care, wheel alignment, and automotive service in Kerala. '
+                    'Through ART OF REBIRTH — in collaboration with MAYINARC and sponsored by Goodyear — '
+                    'JES Tyre Care transforms discarded automobile tyres into public art and champions responsible tyre recycling.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.65),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                const Text(
+                  'OUR LOCATIONS & BRANCH DETAILS',
+                  style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                ),
+                const SizedBox(height: 16),
+                if (isMobile)
+                  const Column(
+                    children: [
+                      _ContactBranchCard(
+                        badge: 'MAIN EVENT & BRANCH',
+                        name: 'Angamaly (SNDP Junction) Branch',
+                        address: 'SNDP Junction, Opposite SNDP Prayer Hall, Angamaly, Kerala 683572',
+                        highlight: 'Visit to see the 25-ft ART OF REBIRTH Tyre Christmas Tree & enter the selfie giveaway.',
+                        mapUrl: _kSndpMapUrl,
+                      ),
+                      SizedBox(height: 18),
+                      _ContactBranchCard(
+                        badge: 'SERVICE & DROP-OFF BRANCH',
+                        name: 'Karukutty Branch',
+                        address: 'Near Karayamparambu Signal, Karayamparambu, Karukutty, Kerala 683576',
+                        highlight: 'Full tyre care, wheel alignment, balancing, and scrap tyre recycling support.',
+                        mapUrl: _kKarukuttyMapUrl,
+                      ),
+                    ],
+                  )
+                else
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _ContactBranchCard(
+                          badge: 'MAIN EVENT & BRANCH',
+                          name: 'Angamaly (SNDP Junction) Branch',
+                          address: 'SNDP Junction, Opposite SNDP Prayer Hall, Angamaly, Kerala 683572',
+                          highlight: 'Visit to see the 25-ft ART OF REBIRTH Tyre Christmas Tree & enter the selfie giveaway.',
+                          mapUrl: _kSndpMapUrl,
+                        ),
+                      ),
+                      SizedBox(width: 24),
+                      Expanded(
+                        child: _ContactBranchCard(
+                          badge: 'SERVICE & DROP-OFF BRANCH',
+                          name: 'Karukutty Branch',
+                          address: 'Near Karayamparambu Signal, Karayamparambu, Karukutty, Kerala 683576',
+                          highlight: 'Full tyre care, wheel alignment, balancing, and scrap tyre recycling support.',
+                          mapUrl: _kKarukuttyMapUrl,
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 28),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(isMobile ? 22 : 30),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
+                  ),
+                  child: Wrap(
+                    spacing: 24,
+                    runSpacing: 18,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'OFFICIAL INSTAGRAM',
+                              style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              '@jes.tyrecare',
+                              style: TextStyle(fontFamily: 'Georgia', color: AppColors.surface, fontSize: 24, fontWeight: FontWeight.w400),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Follow @jes.tyrecare for ART OF REBIRTH behind-the-scenes reels, event updates, '
+                              'and the December 31st Christmas & New Year Giveaway winner announcement.',
+                              style: TextStyle(color: AppColors.surface.withValues(alpha: 0.8), fontSize: 13.5, height: 1.55),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _AccentSubmitButton(
+                        label: 'Follow @jes.tyrecare',
+                        onTap: () => openExternalUrl(_kInstagramUrl),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ContactBranchCard extends StatelessWidget {
+  final String badge;
+  final String name;
+  final String address;
+  final String highlight;
+  final String mapUrl;
+
+  const _ContactBranchCard({
+    required this.badge,
+    required this.name,
+    required this.address,
+    required this.highlight,
+    required this.mapUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            badge,
+            style: const TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.6),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name,
+            style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w400),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(Icons.location_on_outlined, color: AppColors.accent, size: 17),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  address,
+                  style: const TextStyle(color: AppColors.text, fontSize: 13.5, height: 1.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            highlight,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5),
+          ),
+          const SizedBox(height: 18),
+          _SecondaryActionButton(
+            label: 'Open in Google Maps',
+            onTap: () => openExternalUrl(mapUrl),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class EventFooter extends StatelessWidget {
   const EventFooter({super.key});
 
@@ -1904,12 +2336,7 @@ class _ProminentGiveawayButtonState extends State<_ProminentGiveawayButton> {
               SizedBox(width: widget.compact ? 6 : 8),
               Text(
                 widget.label,
-                style: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: widget.compact ? 12 : 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                ),
+                style: TextStyle(color: AppColors.surface, fontSize: widget.compact ? 12 : 13, fontWeight: FontWeight.w700, letterSpacing: 0.5),
               ),
             ],
           ),
