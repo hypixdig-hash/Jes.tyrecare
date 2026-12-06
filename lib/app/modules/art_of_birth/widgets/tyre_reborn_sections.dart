@@ -14,7 +14,7 @@ class ThirdLifeSection extends StatelessWidget {
     {
       'badge': 'SECOND LIFE',
       'title': 'Art & Awareness',
-      'desc': 'Transformed into the 25-foot TYRE REBORN installation to spark environmental conversation.',
+      'desc': 'Transformed into the 25-foot ART OF REBIRTH installation to spark environmental conversation.',
     },
     {
       'badge': 'THIRD LIFE',
@@ -341,9 +341,9 @@ class ArtistsAndMovementSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _MovementBlock(
-                        eyebrow: 'ARTISTS BEHIND TYRE REBORN',
+                        eyebrow: 'ARTISTS BEHIND ART OF REBIRTH',
                         title: 'Crafted by hands & vision',
-                        body: 'TYRE REBORN brings together creative minds, fabricators, and designers turning '
+                        body: 'ART OF REBIRTH brings together creative minds, fabricators, and designers turning '
                             'discarded rubber into a 25-foot architectural landmark. Individual artist profiles '
                             'and photographs are being added as confirmations are finalised.',
                       ),
@@ -362,9 +362,9 @@ class ArtistsAndMovementSection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _MovementBlock(
-                          eyebrow: 'ARTISTS BEHIND TYRE REBORN',
+                          eyebrow: 'ARTISTS BEHIND ART OF REBIRTH',
                           title: 'Crafted by hands & vision',
-                          body: 'TYRE REBORN brings together creative minds, fabricators, and designers turning '
+                          body: 'ART OF REBIRTH brings together creative minds, fabricators, and designers turning '
                               'discarded rubber into a 25-foot architectural landmark. Individual artist profiles '
                               'and photographs are being added as confirmations are finalised.',
                         ),
@@ -467,7 +467,7 @@ class TributesSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Everyone who made TYRE REBORN possible',
+                  'Everyone who made ART OF REBIRTH possible',
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 28),

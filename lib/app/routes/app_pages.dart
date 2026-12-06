@@ -29,12 +29,6 @@ class AppPages {
       transition: Transition.fadeIn,
     ),
     GetPage(
-      name: _Paths.ART_OF_BIRTH_CAMPAIGN,
-      page: () => const ArtOfBirthCampaignView(),
-      binding: ArtOfBirthBinding(),
-      transition: Transition.fadeIn,
-    ),
-    GetPage(
       name: _Paths.ART_OF_BIRTH_THIRD_LIFE,
       page: () => const ArtOfBirthThirdLifeView(),
       binding: ArtOfBirthBinding(),

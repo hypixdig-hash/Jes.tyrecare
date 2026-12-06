@@ -8,25 +8,38 @@ import 'package:jes_tyrecare_website/app/routes/app_pages.dart';
 import 'package:jes_tyrecare_website/app/theme/app_theme.dart';
 
 void main() {
-  testWidgets('ArtOfBirth Home screen renders hero, stats, and credits', (WidgetTester tester) async {
+  tearDown(() {
+    Get.reset();
+  });
+
+  testWidgets('ArtOfBirth Home screen renders hero, stats, sponsorship, and repeating 10s popup', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthView()),
     );
-    await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    // Verify the welcome giveaway popup appears with Close button and can be dismissed
+    // Homepage renders first without immediate popup
+    expect(find.text('Win a brand-new set of tyres'), findsNothing);
+    expect(find.text('ART OF REBIRTH'), findsOneWidget);
+    expect(find.text('25 ft'), findsOneWidget);
+    expect(find.text('12 Years'), findsOneWidget);
+    expect(find.text('Dec 31'), findsOneWidget);
+    expect(find.text('Giveaway'), findsWidgets);
+    expect(find.text('OFFICIAL SPONSORSHIP PARTNER'), findsOneWidget);
+
+    // After 10 seconds, welcome giveaway popup appears with Close button
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
     expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
+
+    // Dismissing without submitting schedules it again after 10 seconds
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.text('Win a brand-new set of tyres'), findsNothing);
 
-    expect(find.text('JES TYRE CARE x MAYINARC'), findsOneWidget);
-    expect(find.text('TYRE REBORN'), findsOneWidget);
-    expect(find.text('25 ft'), findsOneWidget);
-    expect(find.text('12 Years'), findsOneWidget);
-    expect(find.text('Dec 31'), findsOneWidget);
-    expect(find.text('Participate'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
   });
 
   testWidgets('ArtOfBirthJourneyView renders process & tributes', (WidgetTester tester) async {
@@ -38,15 +51,6 @@ void main() {
     expect(find.text('From scrap to structure'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthCampaignView renders campaign & giveaway steps', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthCampaignView()),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Don\'t Leave a Tyre Behind. Give It a Second Life.'), findsOneWidget);
-  });
-
   testWidgets('ArtOfBirthThirdLifeView renders Third Life & Tyres and Nature', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthThirdLifeView()),
@@ -56,12 +60,13 @@ void main() {
     expect(find.text('Don\'t End the Journey. Give It a Third Life.'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthParticipateView renders Giveaway Entry Form', (WidgetTester tester) async {
+  testWidgets('ArtOfBirthParticipateView renders Giveaway Criteria and Entry Form', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthParticipateView()),
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Don\'t Leave a Tyre Behind. Give It a Second Life.'), findsOneWidget);
     expect(find.text('GIVEAWAY ENTRY FORM'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
   });

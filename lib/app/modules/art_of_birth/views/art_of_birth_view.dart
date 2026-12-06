@@ -5,14 +5,14 @@ import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
 import '../widgets/event_sections.dart';
 
-/// Screen 1 (Home): Hero 3D Tree + Stats Strip + Credits + Footer
+/// Screen 1 (Home): Hero 3D Tree + Stats Strip + Sponsorship Partner + Credits + Footer
 class ArtOfBirthView extends GetView<ArtOfBirthController> {
   const ArtOfBirthView({super.key});
 
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.showWelcomePopupIfNeeded();
+      controller.startWelcomePopupTimerIfNeeded();
     });
 
     return Scaffold(
@@ -34,6 +34,7 @@ class ArtOfBirthView extends GetView<ArtOfBirthController> {
                     onJourneyPressed: () => Get.offNamed(Routes.ART_OF_BIRTH_JOURNEY),
                   ),
                   const EventStatsStrip(),
+                  const SponsorshipPartnerSection(),
                   const EventCreditsSection(),
                   const EventFooter(),
                 ],

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/services/google_form_service.dart';
@@ -5,7 +6,6 @@ import '../../../data/services/poster_download.dart';
 import '../widgets/event_sections.dart';
 
 class ArtOfBirthController extends GetxController {
-  static bool _hasShownWelcomePopup = false;
   final scrollController = ScrollController();
   final journeyKey = GlobalKey();
   final campaignKey = GlobalKey();
@@ -28,23 +28,13 @@ class ArtOfBirthController extends GetxController {
   final RxBool submitFailed = false.obs;
   final RxBool showBackToTop = false.obs;
 
+  Timer? _popupTimer;
+  bool _popupLoopStarted = false;
+
   @override
   void onInit() {
     super.onInit();
     scrollController.addListener(_onScroll);
-  }
-
-  void showWelcomePopupIfNeeded() {
-    if (_hasShownWelcomePopup) return;
-    _hasShownWelcomePopup = true;
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (Get.isDialogOpen == true) return;
-      Get.dialog(
-        const GiveawayPopupDialog(),
-        barrierDismissible: true,
-        barrierColor: Colors.black.withValues(alpha: 0.72),
-      );
-    });
   }
 
   void _onScroll() {
@@ -52,6 +42,34 @@ class ArtOfBirthController extends GetxController {
     if (shouldShow != showBackToTop.value) {
       showBackToTop.value = shouldShow;
     }
+  }
+
+  /// Starts the 10-second timer for the giveaway popup if not yet submitted.
+  void startWelcomePopupTimerIfNeeded() {
+    if (_popupLoopStarted || isSubmitted.value) return;
+    _popupLoopStarted = true;
+    _schedulePopup(const Duration(seconds: 10));
+  }
+
+  void _schedulePopup(Duration delay) {
+    _popupTimer?.cancel();
+    if (isSubmitted.value) return;
+    _popupTimer = Timer(delay, () async {
+      if (isClosed || isSubmitted.value) return;
+      if (Get.isDialogOpen == true) {
+        _schedulePopup(const Duration(seconds: 10));
+        return;
+      }
+      await Get.dialog(
+        const GiveawayPopupDialog(),
+        barrierDismissible: true,
+        barrierColor: Colors.black.withValues(alpha: 0.72),
+      );
+      // If user closed the popup without submitting, show it again while exploring.
+      if (!isClosed && !isSubmitted.value) {
+        _schedulePopup(const Duration(seconds: 10));
+      }
+    });
   }
 
   void scrollToTop() {
@@ -112,7 +130,7 @@ class ArtOfBirthController extends GetxController {
       if (vehicle.isNotEmpty) 'Car: $vehicle',
       if (location.isNotEmpty) 'Location: $location',
       if (tyres.isNotEmpty) 'Tyres: $tyres',
-      'Initiative: TYRE REBORN',
+      'Initiative: ART OF REBIRTH',
     ];
 
     final ok = await GoogleFormService.submitGiveawayEntry(
@@ -124,6 +142,7 @@ class ArtOfBirthController extends GetxController {
     isSubmitting.value = false;
     if (ok) {
       isSubmitted.value = true;
+      _popupTimer?.cancel();
       await triggerPosterDownload();
     } else {
       submitFailed.value = true;
@@ -145,6 +164,7 @@ class ArtOfBirthController extends GetxController {
 
   @override
   void onClose() {
+    _popupTimer?.cancel();
     scrollController.removeListener(_onScroll);
     scrollController.dispose();
     nameController.dispose();

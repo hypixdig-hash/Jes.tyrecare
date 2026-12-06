@@ -7,7 +7,7 @@ import '../widgets/event_sections.dart';
 import '../widgets/scroll_reveal.dart';
 import '../widgets/tyre_reborn_sections.dart';
 
-/// Shared page shell for all TYRE REBORN screens, providing the sticky
+/// Shared page shell for all ART OF REBIRTH screens, providing the sticky
 /// [EventTopBar], scrollable content area, and [EventFooter].
 class EventPageShell extends StatelessWidget {
   final String activeRoute;
@@ -102,22 +102,7 @@ class ArtOfBirthGalleryView extends GetView<ArtOfBirthController> {
   }
 }
 
-/// Screen 4: Campaign (Tyre Recycling & Christmas Giveaway)
-class ArtOfBirthCampaignView extends GetView<ArtOfBirthController> {
-  const ArtOfBirthCampaignView({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return EventPageShell(
-      activeRoute: Routes.ART_OF_BIRTH_CAMPAIGN,
-      children: const [
-        EventGiveawaySection(),
-      ],
-    );
-  }
-}
-
-/// Screen 5: Third Life (Giving Materials a Third Life + Tyres & Nature)
+/// Screen 4: Third Life (Giving Materials a Third Life + Tyres & Nature)
 class ArtOfBirthThirdLifeView extends GetView<ArtOfBirthController> {
   const ArtOfBirthThirdLifeView({super.key});
 
@@ -150,7 +135,7 @@ class ArtOfBirthThirdLifeView extends GetView<ArtOfBirthController> {
   }
 }
 
-/// Screen 6: Participate (Giveaway Entry Form + Poster Auto-Download)
+/// Screen 5: Giveaway (Eligibility Criteria + Entry Form + Poster Auto-Download)
 class ArtOfBirthParticipateView extends GetView<ArtOfBirthController> {
   const ArtOfBirthParticipateView({super.key});
 
@@ -159,6 +144,7 @@ class ArtOfBirthParticipateView extends GetView<ArtOfBirthController> {
     return EventPageShell(
       activeRoute: Routes.ART_OF_BIRTH_PARTICIPATE,
       children: const [
+        EventGiveawaySection(),
         EventRsvpSection(),
       ],
     );

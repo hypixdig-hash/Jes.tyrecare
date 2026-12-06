@@ -103,6 +103,8 @@ class _EventTopBarState extends State<EventTopBar> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: AppColors.text, fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w700, letterSpacing: 1.4),
                             ),
+                            const SizedBox(width: 8),
+                            Image.asset('assets/images/mayinarc_logo.png', height: 26, fit: BoxFit.contain),
                           ],
                         ),
                       ),
@@ -125,21 +127,16 @@ class _EventTopBarState extends State<EventTopBar> {
                         onTap: widget.onGalleryPressed ?? () => _navigate(Routes.ART_OF_BIRTH_GALLERY),
                       ),
                       _TopNavLink(
-                        label: 'Campaign',
-                        isActive: widget.activeRoute == Routes.ART_OF_BIRTH_CAMPAIGN,
-                        onTap: widget.onCampaignPressed ?? () => _navigate(Routes.ART_OF_BIRTH_CAMPAIGN),
-                      ),
-                      _TopNavLink(
                         label: 'Third Life',
                         isActive: widget.activeRoute == Routes.ART_OF_BIRTH_THIRD_LIFE,
                         onTap: widget.onThirdLifePressed ?? () => _navigate(Routes.ART_OF_BIRTH_THIRD_LIFE),
                       ),
                       const SizedBox(width: 12),
                     ],
-                    _PrimaryActionButton(
-                      label: 'Participate',
+                    _ProminentGiveawayButton(
+                      label: 'Giveaway',
                       onTap: widget.onRsvpPressed,
-                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 10),
+                      compact: isMobile,
                     ),
                     if (!showNavLinks) ...[
                       const SizedBox(width: 8),
@@ -172,9 +169,8 @@ class _EventTopBarState extends State<EventTopBar> {
                           _mobileMenuItem(Routes.ART_OF_BIRTH, 'Home'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_JOURNEY, 'Journey'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_GALLERY, 'Gallery'),
-                          _mobileMenuItem(Routes.ART_OF_BIRTH_CAMPAIGN, 'Campaign'),
                           _mobileMenuItem(Routes.ART_OF_BIRTH_THIRD_LIFE, 'Third Life'),
-                          _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Participate'),
+                          _mobileMenuItem(Routes.ART_OF_BIRTH_PARTICIPATE, 'Giveaway'),
                         ],
                       ),
                     )
@@ -343,12 +339,12 @@ class _HeroCopy extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'ART OF REBIRTH  ·  WASTE TO ART. TYRES TO TOMORROW.',
+            'JES TYRE CARE × MAYINARC  ·  WASTE TO ART. TYRES TO TOMORROW.',
             style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.8),
           ),
           const SizedBox(height: 18),
           Text(
-            'TYRE REBORN',
+            'ART OF REBIRTH',
             style: TextStyle(
               fontFamily: 'Georgia',
               color: AppColors.surface,
@@ -368,7 +364,7 @@ class _HeroCopy extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 520),
             child: Text(
               'An environmental awareness initiative by JES Tyre Care and MAYINARC — '
-              'celebrating 14 years in Angamaly by turning discarded tyres into public art '
+              'celebrating 12 years in Angamaly by turning discarded tyres into public art '
               'and giving materials a third life through responsible recycling.',
               style: TextStyle(color: AppColors.surface.withValues(alpha: 0.82), fontSize: 15, height: 1.65),
             ),
@@ -378,9 +374,9 @@ class _HeroCopy extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _HeroDarkActionButton(label: 'Explore the Project', onTap: onExplorePressed, filled: true),
+              _HeroDarkActionButton(label: 'Giveaway', onTap: onReservePressed, filled: true, icon: Icons.card_giftcard),
+              _HeroDarkActionButton(label: 'Explore the Project', onTap: onExplorePressed),
               _HeroDarkActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
-              // _HeroDarkActionButton(label: 'Replay 3D Tree', onTap: replayTyreTreeAnimation, icon: Icons.replay),
             ],
           ),
         ],
@@ -895,6 +891,81 @@ class _GiveawayStepCardState extends State<_GiveawayStepCard> {
   }
 }
 
+class SponsorshipPartnerSection extends StatelessWidget {
+  const SponsorshipPartnerSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 680;
+
+    return Container(
+      width: double.infinity,
+      color: AppColors.background,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1140),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 48, vertical: 36),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 36, vertical: 28),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: AppColors.accent.withValues(alpha: 0.45), width: 1.2),
+              ),
+              child: isMobile
+                  ? Column(
+                      children: [
+                        const Text(
+                          'OFFICIAL SPONSORSHIP PARTNER',
+                          style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                        ),
+                        const SizedBox(height: 14),
+                        Image.asset('assets/images/goodyear_logo.png', height: 54, fit: BoxFit.contain),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Powered by Goodyear — supporting ART OF REBIRTH & our Christmas Giveaway.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'OFFICIAL SPONSORSHIP PARTNER',
+                                style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Goodyear',
+                                style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w400),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Proudly supporting ART OF REBIRTH & the Christmas Giveaway.',
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        Image.asset('assets/images/goodyear_logo.png', height: 64, fit: BoxFit.contain),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class EventCreditsSection extends StatelessWidget {
   const EventCreditsSection({super.key});
 
@@ -921,9 +992,16 @@ class EventCreditsSection extends StatelessWidget {
                         eyebrow: 'PRESENTED BY',
                         name: 'JES Tyre Care',
                         tagline: '12 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                        logoAsset: 'assets/images/image.png',
+                        darkLogoBg: true,
                       ),
                       SizedBox(height: 32),
-                      _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
+                      _CreditBlock(
+                        eyebrow: 'CONCEPT & DESIGN',
+                        name: 'MAYINARC',
+                        tagline: 'Design  ·  Architecture  ·  Innovation',
+                        logoAsset: 'assets/images/mayinarc_logo.png',
+                      ),
                     ],
                   )
                 : const Row(
@@ -933,11 +1011,18 @@ class EventCreditsSection extends StatelessWidget {
                           eyebrow: 'PRESENTED BY',
                           name: 'JES Tyre Care',
                           tagline: '12 Years in Angamaly  ·  Tyres  ·  Alloys  ·  Alignment',
+                          logoAsset: 'assets/images/image.png',
+                          darkLogoBg: true,
                         ),
                       ),
                       SizedBox(width: 48),
                       Expanded(
-                        child: _CreditBlock(eyebrow: 'CONCEPT & DESIGN', name: 'MAYINARC', tagline: 'Design  ·  Architecture  ·  Innovation'),
+                        child: _CreditBlock(
+                          eyebrow: 'CONCEPT & DESIGN',
+                          name: 'MAYINARC',
+                          tagline: 'Design  ·  Architecture  ·  Innovation',
+                          logoAsset: 'assets/images/mayinarc_logo.png',
+                        ),
                       ),
                     ],
                   ),
@@ -952,8 +1037,16 @@ class _CreditBlock extends StatelessWidget {
   final String eyebrow;
   final String name;
   final String tagline;
+  final String? logoAsset;
+  final bool darkLogoBg;
 
-  const _CreditBlock({required this.eyebrow, required this.name, required this.tagline});
+  const _CreditBlock({
+    required this.eyebrow,
+    required this.name,
+    required this.tagline,
+    this.logoAsset,
+    this.darkLogoBg = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -964,7 +1057,18 @@ class _CreditBlock extends StatelessWidget {
           eyebrow,
           style: const TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
+        if (logoAsset != null) ...[
+          Container(
+            height: 44,
+            padding: darkLogoBg ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6) : EdgeInsets.zero,
+            decoration: darkLogoBg
+                ? BoxDecoration(color: AppColors.text, borderRadius: BorderRadius.circular(4))
+                : null,
+            child: Image.asset(logoAsset!, height: 34, fit: BoxFit.contain),
+          ),
+          const SizedBox(height: 10),
+        ],
         Text(
           name,
           style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w400),
@@ -1079,7 +1183,7 @@ class EventGallerySection extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'The making of TYRE REBORN — behind the scenes',
+                  'The making of ART OF REBIRTH — behind the scenes',
                   style: TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w400),
                 ),
                 const SizedBox(height: 8),
@@ -1223,7 +1327,7 @@ class GiveawayPopupDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Enter your details now, or close this popup to explore the TYRE REBORN site first.',
+                        'Enter your details now, or close this popup to explore the ART OF REBIRTH site first.',
                         style: TextStyle(color: AppColors.surface.withValues(alpha: 0.8), fontSize: 13, height: 1.5),
                       ),
                       const SizedBox(height: 22),
@@ -1347,7 +1451,7 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'I follow @jes.tyrecare and have shared the ART OF REBIRTH photo / selfie tagging @jes.tyrecare.',
+                      'I promise to reduce waste, prevent pollution, reuse valuable materials and inspire others to protect our environment.',
                       style: TextStyle(color: AppColors.surface.withValues(alpha: 0.9), fontSize: 13, height: 1.4),
                     ),
                   ),
@@ -1582,7 +1686,7 @@ class EventFooter extends StatelessWidget {
                   alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text(
-                      'JES Tyre Care × MAYINARC  ·  TYRE REBORN',
+                      'JES Tyre Care × MAYINARC  ·  ART OF REBIRTH',
                       style: TextStyle(color: AppColors.surface.withValues(alpha: 0.65), fontSize: 12),
                     ),
                     _FooterLink(icon: Icons.camera_alt_outlined, label: '@jes.tyrecare', onTap: () => openExternalUrl(_kInstagramUrl)),
@@ -1651,6 +1755,64 @@ class _FooterLink extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProminentGiveawayButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool compact;
+
+  const _ProminentGiveawayButton({required this.label, required this.onTap, this.compact = false});
+
+  @override
+  State<_ProminentGiveawayButton> createState() => _ProminentGiveawayButtonState();
+}
+
+class _ProminentGiveawayButtonState extends State<_ProminentGiveawayButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 12 : 18, vertical: widget.compact ? 8 : 10),
+          decoration: BoxDecoration(
+            color: _hovered ? AppColors.primary : AppColors.accent,
+            borderRadius: BorderRadius.circular(4),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.accent.withValues(alpha: _hovered ? 0.35 : 0.25),
+                blurRadius: _hovered ? 12 : 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.card_giftcard, color: AppColors.surface, size: widget.compact ? 14 : 16),
+              SizedBox(width: widget.compact ? 6 : 8),
+              Text(
+                widget.label,
+                style: TextStyle(
+                  color: AppColors.surface,
+                  fontSize: widget.compact ? 12 : 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -86,6 +86,8 @@ flutter:
     - assets/images/making_21.jpg
     - assets/images/shop_logo.jpg
     - assets/images/image.png
+    - assets/images/goodyear_logo.png
+    - assets/images/mayinarc_logo.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

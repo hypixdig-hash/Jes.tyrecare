@@ -4,8 +4,11 @@ import '../controllers/art_of_birth_controller.dart';
 class ArtOfBirthBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<ArtOfBirthController>(
-      () => ArtOfBirthController(),
-    );
+    if (!Get.isRegistered<ArtOfBirthController>()) {
+      Get.put<ArtOfBirthController>(
+        ArtOfBirthController(),
+        permanent: true,
+      );
+    }
   }
 }
