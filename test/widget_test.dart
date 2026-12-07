@@ -25,7 +25,7 @@ void main() {
     expect(find.text('12 Years'), findsOneWidget);
     expect(find.text('Dec 31'), findsOneWidget);
     expect(find.text('Giveaway'), findsWidgets);
-    expect(find.text('OFFICIAL SPONSORSHIP PARTNER'), findsOneWidget);
+    expect(find.text('OFFICIAL CO-SPONSOR PARTNER'), findsOneWidget);
 
     // After 10 seconds, welcome giveaway popup appears with criteria & Close button
     await tester.pump(const Duration(seconds: 10));

@@ -933,6 +933,9 @@ class _GiveawayStepCardState extends State<_GiveawayStepCard> {
 class SponsorshipPartnerSection extends StatelessWidget {
   const SponsorshipPartnerSection({super.key});
 
+  static const _heading = 'OFFICIAL CO-SPONSOR PARTNER';
+  static const _credit = 'Thank you to Goodyear for helping bring ART OF REBIRTH to the community and supporting our Christmas Giveaway.';
+
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 680;
@@ -957,14 +960,15 @@ class SponsorshipPartnerSection extends StatelessWidget {
                   ? Column(
                       children: [
                         const Text(
-                          'OFFICIAL SPONSORSHIP PARTNER',
+                          _heading,
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                         ),
                         const SizedBox(height: 14),
                         Image.asset('assets/images/goodyear_logo.png', height: 90, fit: BoxFit.contain),
                         const SizedBox(height: 10),
                         const Text(
-                          'Powered by Goodyear — supporting ART OF REBIRTH & our Christmas Giveaway.',
+                          _credit,
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5),
                         ),
@@ -977,7 +981,7 @@ class SponsorshipPartnerSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'OFFICIAL SPONSORSHIP PARTNER',
+                                _heading,
                                 style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.8),
                               ),
                               SizedBox(height: 8),
@@ -987,7 +991,7 @@ class SponsorshipPartnerSection extends StatelessWidget {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Proudly supporting ART OF REBIRTH & the Christmas Giveaway.',
+                                _credit,
                                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                               ),
                             ],
@@ -2151,8 +2155,8 @@ class EventContactSection extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: const Text(
                     'Celebrating 12 years of trusted tyre care, wheel alignment, and automotive service in Kerala. '
-                    'Through ART OF REBIRTH — in collaboration with MAYINARC and sponsored by Goodyear — '
-                    'JES Tyre Care transforms discarded automobile tyres into public art and champions responsible tyre recycling.',
+                    'With ART OF REBIRTH, JES Tyre Care and MAYINARC turn discarded tyres into public art and champion responsible tyre recycling. '
+                    'Goodyear supports the project as an official co-sponsor.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.65),
                   ),
                 ),
