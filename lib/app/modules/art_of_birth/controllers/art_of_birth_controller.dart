@@ -29,7 +29,7 @@ class ArtOfBirthController extends GetxController {
   final RxBool showBackToTop = false.obs;
 
   Timer? _popupTimer;
-  bool _popupLoopStarted = false;
+  bool _popupScheduled = false;
 
   @override
   void onInit() {
@@ -44,31 +44,17 @@ class ArtOfBirthController extends GetxController {
     }
   }
 
-  /// Starts the 10-second timer for the giveaway popup if not yet submitted.
+  /// Schedules the welcome popup once per app load.
   void startWelcomePopupTimerIfNeeded() {
-    if (_popupLoopStarted || isSubmitted.value) return;
-    _popupLoopStarted = true;
-    _schedulePopup(const Duration(seconds: 10));
-  }
-
-  void _schedulePopup(Duration delay) {
-    _popupTimer?.cancel();
-    if (isSubmitted.value) return;
-    _popupTimer = Timer(delay, () async {
-      if (isClosed || isSubmitted.value) return;
-      if (Get.isDialogOpen == true) {
-        _schedulePopup(const Duration(seconds: 10));
-        return;
-      }
-      await Get.dialog(
+    if (_popupScheduled || isSubmitted.value) return;
+    _popupScheduled = true;
+    _popupTimer = Timer(const Duration(seconds: 20), () {
+      if (isClosed || isSubmitted.value || Get.isDialogOpen == true) return;
+      Get.dialog<void>(
         const GiveawayPopupDialog(),
         barrierDismissible: true,
         barrierColor: Colors.black.withValues(alpha: 0.72),
       );
-      // If user closed the popup without submitting, show it again while exploring.
-      if (!isClosed && !isSubmitted.value) {
-        _schedulePopup(const Duration(seconds: 10));
-      }
     });
   }
 
@@ -126,7 +112,7 @@ class ArtOfBirthController extends GetxController {
     final tyres = tyreCountController.text.trim();
 
     final parts = <String>[
-      'IG: $instagram',
+      if (instagram.isNotEmpty) 'IG: $instagram',
       if (vehicle.isNotEmpty) 'Car: $vehicle',
       if (location.isNotEmpty) 'Location: $location',
       if (tyres.isNotEmpty) 'Tyres: $tyres',

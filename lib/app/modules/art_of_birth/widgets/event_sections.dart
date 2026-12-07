@@ -381,6 +381,11 @@ class _HeroCopy extends StatelessWidget {
               _HeroDarkActionButton(label: 'Giveaway', onTap: onReservePressed, filled: true, icon: Icons.card_giftcard),
               _HeroDarkActionButton(label: 'Explore the Project', onTap: onExplorePressed),
               _HeroDarkActionButton(label: 'Discover the Journey', onTap: onJourneyPressed),
+              _HeroDarkActionButton(
+                label: 'Follow on Instagram',
+                icon: Icons.camera_alt_outlined,
+                onTap: () => openExternalUrl(_kInstagramUrl),
+              ),
             ],
           ),
         ],
@@ -1893,7 +1898,12 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
               const SizedBox(height: 12),
               _RsvpInput(controller: controller.contactController, hint: 'Phone / WhatsApp Number *', icon: Icons.phone_outlined, isPhone: true),
               const SizedBox(height: 12),
-              _RsvpInput(controller: controller.instagramController, hint: 'Instagram Handle (e.g. @username) *', icon: Icons.alternate_email),
+              _RsvpInput(
+                controller: controller.instagramController,
+                hint: 'Instagram Handle (optional)',
+                icon: Icons.alternate_email,
+                requiredField: false,
+              ),
               const SizedBox(height: 12),
               _RsvpInput(
                 controller: controller.vehicleController,
@@ -1926,8 +1936,9 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
                   Expanded(
                     child: _RsvpInput(
                       controller: controller.instagramController,
-                      hint: 'Instagram Handle (e.g. @username) *',
+                      hint: 'Instagram Handle (optional)',
                       icon: Icons.alternate_email,
+                      requiredField: false,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -2077,7 +2088,7 @@ class _RsvpConfirmation extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'You\'re entered, $participantName ($instagramHandle)! '
+                  'You\'re entered, $participantName${instagramHandle.isEmpty ? '' : ' ($instagramHandle)'}! '
                   'Winners will be announced on December 31st — start the new year on fresh tyres!',
                   style: const TextStyle(color: AppColors.surface, fontSize: 14, height: 1.5),
                 ),
