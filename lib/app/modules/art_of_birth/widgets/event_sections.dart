@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../data/services/external_link.dart';
 import '../../../data/services/poster_download.dart';
 import '../../../routes/app_pages.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/art_of_birth_controller.dart';
+import 'scroll_reveal.dart';
 import 'tyre_tree_embed.dart';
 
 const String _kInstagramUrl = 'https://www.instagram.com/jes.tyrecare?hvrq=Mzc0bjFjZDFjMzU5';
@@ -641,8 +643,16 @@ class _ProcessPhotoCard extends StatefulWidget {
   final String assetPath;
   final String caption;
   final Alignment thumbnailAlignment;
+  final bool portrait;
+  final VoidCallback? onOpen;
 
-  const _ProcessPhotoCard({required this.assetPath, required this.caption, this.thumbnailAlignment = Alignment.center});
+  const _ProcessPhotoCard({
+    required this.assetPath,
+    required this.caption,
+    this.thumbnailAlignment = Alignment.center,
+    this.portrait = false,
+    this.onOpen,
+  });
 
   @override
   State<_ProcessPhotoCard> createState() => _ProcessPhotoCardState();
@@ -697,7 +707,7 @@ class _ProcessPhotoCardState extends State<_ProcessPhotoCard> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
-        onTap: () => _showFullImage(context),
+        onTap: widget.onOpen ?? () => _showFullImage(context),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
@@ -711,11 +721,15 @@ class _ProcessPhotoCardState extends State<_ProcessPhotoCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AspectRatio(
-                aspectRatio: 4 / 3,
+                aspectRatio: widget.portrait ? 3 / 4 : 4 / 3,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(widget.assetPath, fit: BoxFit.cover, alignment: widget.thumbnailAlignment),
+                    Image.asset(
+                      widget.assetPath,
+                      fit: widget.portrait ? BoxFit.contain : BoxFit.cover,
+                      alignment: widget.thumbnailAlignment,
+                    ),
                     Positioned(
                       right: 10,
                       bottom: 10,
@@ -1105,13 +1119,19 @@ class EventGallerySection extends StatefulWidget {
 }
 
 class _EventGallerySectionState extends State<EventGallerySection> {
+  static const _finishedTreeStage = 'Finished Tree';
   String _selectedStage = 'All';
+  bool _finishedTreeRevealed = false;
 
   static const List<Map<String, String>> _stages = [
     {'id': 'Planning', 'num': '01', 'title': 'Planning', 'subtitle': 'Architectural layout, wooden jigs, and material sorting.'},
     {'id': 'Making', 'num': '02', 'title': 'Making', 'subtitle': 'Cutting, drilling, strapping tyre leaves, and welding steel rings.'},
-    {'id': 'Fitting', 'num': '03', 'title': 'Fitting', 'subtitle': 'Erecting the 25-foot steel cone and mounting tyre-leaf tiers.'},
-    {'id': 'Output', 'num': '04', 'title': 'Output', 'subtitle': 'Surface finishing and the completed ART OF REBIRTH installation.'},
+    {
+      'id': _finishedTreeStage,
+      'num': '03',
+      'title': 'The Finished Tree',
+      'subtitle': 'The completed ART OF REBIRTH installation lit up at night.',
+    },
   ];
 
   static const List<Map<String, dynamic>> _photos = [
@@ -1250,6 +1270,18 @@ class _EventGallerySectionState extends State<EventGallerySection> {
       'caption': 'Finishing touches — spray-painting the layered tyre-leaf surface.',
       'align': Alignment(0.0, 0.25),
     },
+    {
+      'stage': _finishedTreeStage,
+      'asset': 'assets/images/finished_tree_1.jpg',
+      'caption': 'The finished tyre Christmas tree lit from base to star.',
+      'align': Alignment.center,
+    },
+    {
+      'stage': _finishedTreeStage,
+      'asset': 'assets/images/finished_tree_3.jpg',
+      'caption': 'Red tyre leaves and green wheel ornaments on the finished tree.',
+      'align': Alignment.center,
+    },
   ];
 
   @override
@@ -1258,6 +1290,8 @@ class _EventGallerySectionState extends State<EventGallerySection> {
     final isMobile = width < 640;
     final isTablet = width >= 640 && width < 960;
     final visibleStages = _selectedStage == 'All' ? _stages : _stages.where((s) => s['id'] == _selectedStage).toList();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final scrollController = Scrollable.maybeOf(context)?.widget.controller;
 
     return Container(
       width: double.infinity,
@@ -1281,7 +1315,7 @@ class _EventGallerySectionState extends State<EventGallerySection> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  '4 stages from planning to final output. Tap any photo to view full size.',
+                  'Follow the build from planning to the finished tree. Tap any photo to view full size.',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 22),
@@ -1300,59 +1334,208 @@ class _EventGallerySectionState extends State<EventGallerySection> {
                   ],
                 ),
                 const SizedBox(height: 32),
-                ...visibleStages.map((stage) {
-                  final stagePhotos = _photos.where((p) => p['stage'] == stage['id']).toList();
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 40),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
+                AnimatedSwitcher(
+                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+                  layoutBuilder: (current, previous) => Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      for (final child in previous)
+                        Positioned(left: 0, right: 0, top: 0, child: ExcludeSemantics(child: IgnorePointer(child: child))),
+                      if (current != null) current,
+                    ],
+                  ),
+                  child: Column(
+                    key: ValueKey(_selectedStage),
+                    children: visibleStages.map((stage) {
+                      final stagePhotos = _photos.where((p) => p['stage'] == stage['id']).toList();
+                      final section = Padding(
+                        padding: const EdgeInsets.only(bottom: 40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              stage['num']!,
-                              style: const TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.5),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  stage['num']!,
+                                  style: const TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.5),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  stage['title']!,
+                                  style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w400),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 10),
-                            Text(
-                              stage['title']!,
-                              style: const TextStyle(fontFamily: 'Georgia', color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w400),
-                            ),
+                            const SizedBox(height: 4),
+                            Text(stage['subtitle']!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                            const SizedBox(height: 18),
+                            stagePhotos.isEmpty
+                                ? _StageComingSoonPlaceholder(stageTitle: stage['title']!)
+                                : LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final cols = isMobile ? 1 : (isTablet ? 2 : 3);
+                                      final cardWidth = (constraints.maxWidth - (cols - 1) * 18) / cols;
+                                      return Wrap(
+                                        spacing: 18,
+                                        runSpacing: 18,
+                                        children: stagePhotos
+                                            .map(
+                                              (p) => SizedBox(
+                                                width: cardWidth,
+                                                child: _ProcessPhotoCard(
+                                                  assetPath: p['asset'] as String,
+                                                  caption: p['caption'] as String,
+                                                  thumbnailAlignment: p['align'] as Alignment,
+                                                  portrait: stage['id'] == _finishedTreeStage,
+                                                  onOpen: () => showDialog<void>(
+                                                    context: context,
+                                                    barrierColor: Colors.black.withValues(alpha: 0.85),
+                                                    builder: (_) => _GalleryPhotoViewer(
+                                                      photos: stagePhotos,
+                                                      initialIndex: stagePhotos.indexOf(p),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                            .toList(),
+                                      );
+                                    },
+                                  ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(stage['subtitle']!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                        const SizedBox(height: 18),
-                        stagePhotos.isEmpty
-                            ? _StageComingSoonPlaceholder(stageTitle: stage['title']!)
-                            : LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final cols = isMobile ? 1 : (isTablet ? 2 : 3);
-                                  final cardWidth = (constraints.maxWidth - (cols - 1) * 18) / cols;
-                                  return Wrap(
-                                    spacing: 18,
-                                    runSpacing: 18,
-                                    children: stagePhotos
-                                        .map(
-                                          (p) => SizedBox(
-                                            width: cardWidth,
-                                            child: _ProcessPhotoCard(
-                                              assetPath: p['asset'] as String,
-                                              caption: p['caption'] as String,
-                                              thumbnailAlignment: p['align'] as Alignment,
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
-                                  );
-                                },
-                              ),
-                      ],
+                      );
+                      if (stage['id'] == _finishedTreeStage && !_finishedTreeRevealed && !reduceMotion && scrollController != null) {
+                        return ScrollReveal(
+                          scrollController: scrollController,
+                          duration: const Duration(milliseconds: 300),
+                          offsetY: 8,
+                          onReveal: () => _finishedTreeRevealed = true,
+                          child: section,
+                        );
+                      }
+                      return section;
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GalleryPhotoViewer extends StatefulWidget {
+  final List<Map<String, dynamic>> photos;
+  final int initialIndex;
+
+  const _GalleryPhotoViewer({required this.photos, required this.initialIndex});
+
+  @override
+  State<_GalleryPhotoViewer> createState() => _GalleryPhotoViewerState();
+}
+
+class _GalleryPhotoViewerState extends State<_GalleryPhotoViewer> {
+  late int _index = widget.initialIndex;
+  final _transform = TransformationController();
+  Offset? _swipeStart;
+  Offset _swipeOffset = Offset.zero;
+
+  void _move(int direction) {
+    final next = _index + direction;
+    if (next < 0 || next >= widget.photos.length) return;
+    _transform.value = Matrix4.identity();
+    setState(() => _index = next);
+  }
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = widget.photos[_index];
+    final canGoBack = _index > 0;
+    final canGoForward = _index < widget.photos.length - 1;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 960, maxHeight: 820),
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _move(-1),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close, color: AppColors.surface),
+                    tooltip: 'Close',
+                  ),
+                ),
+                Expanded(
+                  child: InteractiveViewer(
+                    key: ValueKey(_index),
+                    transformationController: _transform,
+                    maxScale: 3,
+                    onInteractionStart: (details) {
+                      _swipeOffset = Offset.zero;
+                      _swipeStart = _transform.value.getMaxScaleOnAxis() == 1 && details.pointerCount == 1
+                          ? details.localFocalPoint
+                          : null;
+                    },
+                    onInteractionUpdate: (details) {
+                      if (details.pointerCount != 1) _swipeStart = null;
+                      final start = _swipeStart;
+                      if (start != null) _swipeOffset = details.localFocalPoint - start;
+                    },
+                    onInteractionEnd: (_) {
+                      if (_swipeStart != null && _swipeOffset.dx.abs() > 48 && _swipeOffset.dx.abs() > _swipeOffset.dy.abs()) {
+                        _move(_swipeOffset.dx < 0 ? 1 : -1);
+                      }
+                      _swipeStart = null;
+                    },
+                    child: SizedBox.expand(child: Image.asset(photo['asset'] as String, fit: BoxFit.contain)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  photo['caption'] as String,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.surface, fontSize: 13),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: canGoBack ? () => _move(-1) : null,
+                      color: AppColors.surface,
+                      disabledColor: Colors.white38,
+                      tooltip: 'Previous photo',
+                      icon: const Icon(Icons.chevron_left),
                     ),
-                  );
-                }),
+                    Text('${_index + 1} / ${widget.photos.length}', style: const TextStyle(color: AppColors.surface)),
+                    IconButton(
+                      onPressed: canGoForward ? () => _move(1) : null,
+                      color: AppColors.surface,
+                      disabledColor: Colors.white38,
+                      tooltip: 'Next photo',
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

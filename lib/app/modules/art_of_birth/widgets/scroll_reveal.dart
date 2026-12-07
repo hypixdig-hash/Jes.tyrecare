@@ -8,6 +8,7 @@ class ScrollReveal extends StatefulWidget {
   final Duration duration;
   final Duration delay;
   final double offsetY;
+  final VoidCallback? onReveal;
 
   const ScrollReveal({
     super.key,
@@ -16,6 +17,7 @@ class ScrollReveal extends StatefulWidget {
     this.duration = const Duration(milliseconds: 650),
     this.delay = Duration.zero,
     this.offsetY = 24,
+    this.onReveal,
   });
 
   @override
@@ -54,6 +56,7 @@ class _ScrollRevealState extends State<ScrollReveal>
 
     if (position.dy < viewportHeight * 0.92) {
       _revealed = true;
+      widget.onReveal?.call();
       widget.scrollController.removeListener(_checkVisibility);
       if (widget.delay == Duration.zero) {
         _controller.forward();

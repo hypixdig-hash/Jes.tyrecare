@@ -53,7 +53,7 @@ void main() {
     expect(find.text('From scrap to structure'), findsOneWidget);
   });
 
-  testWidgets('ArtOfBirthGalleryView renders 4 stages and filters by stage', (WidgetTester tester) async {
+  testWidgets('ArtOfBirthGalleryView renders 3 stages and filters by stage', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthGalleryView()),
     );
@@ -61,14 +61,32 @@ void main() {
 
     expect(find.text('Planning'), findsOneWidget);
     expect(find.text('Making'), findsOneWidget);
-    expect(find.text('Fitting'), findsOneWidget);
-    expect(find.text('Output'), findsOneWidget);
+    expect(find.text('Fitting'), findsNothing);
+    expect(find.text('03 Fitting'), findsNothing);
+    expect(find.text('The Finished Tree'), findsOneWidget);
 
-    await tester.tap(find.text('04 Output'));
+    await tester.tap(find.text('03 The Finished Tree'));
     await tester.pumpAndSettle();
-    expect(find.text('Output'), findsOneWidget);
-    expect(find.text('Output photos coming soon'), findsOneWidget);
+    expect(find.text('The Finished Tree'), findsOneWidget);
+    expect(find.text('The finished tyre Christmas tree lit from base to star.'), findsOneWidget);
+    expect(find.text('Street view of the illuminated tree outside JES Tyre Care.'), findsNothing);
+    expect(find.text('Red tyre leaves and green wheel ornaments on the finished tree.'), findsOneWidget);
     expect(find.text('Planning'), findsNothing);
+
+    final firstPhoto = find.image(const AssetImage('assets/images/finished_tree_1.jpg'));
+    await tester.ensureVisible(firstPhoto);
+    await tester.tap(firstPhoto);
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Next photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    final viewer = find.byType(InteractiveViewer);
+    await tester.drag(viewer, const Offset(120, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
   testWidgets('ArtOfBirthThirdLifeView renders Third Life & Tyres and Nature', (WidgetTester tester) async {
