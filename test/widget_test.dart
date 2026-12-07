@@ -12,11 +12,10 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('ArtOfBirth Home screen renders hero, stats, sponsorship, and repeating 10s popup', (WidgetTester tester) async {
+  testWidgets('ArtOfBirth home shows the giveaway popup once after 20 seconds', (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(theme: AppTheme.theme, initialBinding: ArtOfBirthBinding(), getPages: AppPages.routes, home: const ArtOfBirthView()),
     );
-    await tester.pumpAndSettle();
 
     // Homepage renders first without immediate popup
     expect(find.text('Win a brand-new set of tyres'), findsNothing);
@@ -26,22 +25,24 @@ void main() {
     expect(find.text('Dec 31'), findsOneWidget);
     expect(find.text('Giveaway'), findsWidgets);
     expect(find.text('OFFICIAL CO-SPONSOR PARTNER'), findsOneWidget);
+    expect(find.text('Follow on Instagram'), findsOneWidget);
 
-    // After 10 seconds, welcome giveaway popup appears with criteria & Close button
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(milliseconds: 19999));
+    expect(find.text('Win a brand-new set of tyres'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
     expect(find.text('GIVEAWAY CRITERIA'), findsOneWidget);
     expect(find.text('Follow @jes.tyrecare'), findsOneWidget);
 
-    // Dismissing without submitting schedules it again after 10 seconds
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.text('Win a brand-new set of tyres'), findsNothing);
 
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Win a brand-new set of tyres'), findsOneWidget);
+    expect(find.text('Win a brand-new set of tyres'), findsNothing);
   });
 
   testWidgets('ArtOfBirthJourneyView renders process & tributes', (WidgetTester tester) async {
@@ -107,6 +108,9 @@ void main() {
     expect(find.text('Don\'t Leave a Tyre Behind. Give It a Second Life.'), findsOneWidget);
     expect(find.text('GIVEAWAY ENTRY FORM'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
+
+    final instagramField = find.widgetWithText(TextFormField, 'Instagram Handle (optional)');
+    expect(tester.state<FormFieldState<String>>(instagramField).validate(), isTrue);
   });
 
   testWidgets('ArtOfBirthContactView renders company info, branch locations, and Instagram handle', (WidgetTester tester) async {
