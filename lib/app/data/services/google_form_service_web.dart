@@ -1,38 +1,53 @@
+import 'dart:convert';
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
 
-/// Submits the ART OF REBIRTH giveaway entry directly to the linked Google Form.
 class GoogleFormService {
   GoogleFormService._();
 
-  static const String _formResponseUrl =
-      'https://docs.google.com/forms/d/e/1FAIpQLSfbVg5JJw40YEmybmL7erAPdyCm_6i-RCTcfHhHvBidP19UiA/formResponse';
+  static (String, String, String)? _pendingEntry;
+  static String? _requestId;
 
-  static const String _nameEntry = 'entry.664873977';
-  static const String _mobileEntry = 'entry.427275432';
-  static const String _remarksEntry = 'entry.1742000761';
-
-  static Future<bool> submitGiveawayEntry({
+  static Future<String?> submitGiveawayEntry({
     required String name,
     required String mobileNumber,
     required String remarks,
   }) async {
     try {
-      final formData = web.FormData();
-      formData.append(_nameEntry, name.toJS);
-      formData.append(_mobileEntry, mobileNumber.toJS);
-      formData.append(_remarksEntry, remarks.toJS);
+      final entry = (name, mobileNumber, remarks);
+      if (_pendingEntry != entry) {
+        _requestId = '${DateTime.now().millisecondsSinceEpoch}-${web.window.crypto.randomUUID()}';
+        _pendingEntry = entry;
+      }
 
-      final init = web.RequestInit(
-        method: 'POST',
-        mode: 'no-cors',
-        body: formData,
-      );
+      final headers = web.Headers()..set('Content-Type', 'application/json');
+      final response = await web.window.fetch(
+        '/api/giveaway.php'.toJS,
+        web.RequestInit(
+          method: 'POST',
+          headers: headers,
+          body: jsonEncode({
+            'requestId': _requestId,
+            'name': name,
+            'mobileNumber': mobileNumber,
+            'remarks': remarks,
+          }).toJS,
+          signal: web.AbortSignal.timeout(35000),
+        ),
+      ).toDart;
+      if (!response.ok) return null;
 
-      await web.window.fetch(_formResponseUrl.toJS, init).toDart;
-      return true;
+      final result = jsonDecode((await response.text().toDart).toDart);
+      if (result is! Map<String, dynamic> || result['ok'] != true) return null;
+      final responseId = result['responseId'];
+      if (responseId is! String || responseId.trim().isEmpty) return null;
+
+      _pendingEntry = null;
+      _requestId = null;
+      return responseId;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 }

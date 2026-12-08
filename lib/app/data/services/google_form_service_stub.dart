@@ -3,11 +3,11 @@
 class GoogleFormService {
   GoogleFormService._();
 
-  static Future<bool> submitGiveawayEntry({
+  static Future<String?> submitGiveawayEntry({
     required String name,
     required String mobileNumber,
     required String remarks,
   }) async {
-    return true;
+    return null;
   }
 }

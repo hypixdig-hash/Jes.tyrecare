@@ -1985,7 +1985,7 @@ class _GiveawayFormBody extends GetView<ArtOfBirthController> {
               const Padding(
                 padding: EdgeInsets.only(left: 12, top: 6),
                 child: Text(
-                  'Could not submit right now. Please check your connection and try again.',
+                  'We couldn’t confirm your entry. Your details are still here. Please try again.',
                   style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 12),
                 ),
               ),
