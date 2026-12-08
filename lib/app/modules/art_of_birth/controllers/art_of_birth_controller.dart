@@ -119,14 +119,14 @@ class ArtOfBirthController extends GetxController {
       'Initiative: ART OF REBIRTH',
     ];
 
-    final responseId = await GoogleFormService.submitGiveawayEntry(
+    final ok = await GoogleFormService.submitGiveawayEntry(
       name: name,
       mobileNumber: mobile,
       remarks: parts.join(' | '),
     );
 
     isSubmitting.value = false;
-    if (responseId != null) {
+    if (ok) {
       isSubmitted.value = true;
       _popupTimer?.cancel();
       await triggerPosterDownload();
